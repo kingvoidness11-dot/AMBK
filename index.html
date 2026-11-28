@@ -89,7 +89,7 @@ const SCH=[
 [[[5,"125в"]],[[10,"125в"],[0,"212"]],[[11,"Спортзал"]],[[12,"201"],[2,"207"]]]
 ];
 const rm=r=>/\d/.test(r)?"каб. "+r:r;
-const GROUPS=[{id:"1тех б",n:"",st:["Абдрахманов Ролан", "Акзамбек Маржан", "Бижарасов Ахмет", "Боранбес Диара", "Галаев Дмитрий", "Иркли Андрей", "Исабаева Алтын", "Исламова Мария", "Касымова Азиза", "Касымханова Дамели", "Магдина Арина", "Маданьзат Зарема", "Олейников Денис", "Останов Раймар", "Опаров Руслан", "Рахматуллин Болат", "Садирова Алтунгуль", "Торба Ярослав", "Усенова Саида", "Филиппов Михаил", "Ханифова Дарья", "Хон Александр", "Хон Алёна"]}];
+const GROUPS=[{id:"1тех б",n:"",st:["Абдрахманов Ролан", "Ақзамбек Маржан", "Бижарасов Ахмет", "Боранбек Динара", "Гадаев Дмитрий", "Ирклий Андрей", "Исабаева Алтын", "Исламжан Даяна", "Касымова Азизам", "Касымханова Дамели", "Магдина Арина", "Маданьят Зарема", "Олейников Денис", "Оспанов Ратмир", "Ошаров Руслан", "Рахматуллин Болат", "Садирова Алтунгуль", "Торба Ярослав", "Усенова Саида", "Филиппов Михаил", "Ханифова Даяна", "Хон Александр", "Хон Алёна"]}];
 const gi=id=>Math.max(0,GROUPS.findIndex(g=>g.id===id));
 function pad(n){return String(n).padStart(2,"0")}
 function wd(y,m){const r=[];for(let d=1;d<=31;d++){const t=new Date(y,m,d);if(t.getMonth()!==m)break;if(t.getDay()%6)r.push(y+"-"+pad(m+1)+"-"+pad(d))}return r}
@@ -211,26 +211,26 @@ document.addEventListener("input",async e=>{if(e.target.id!=="cc")return;const v
 const ACC=[
 {l:"teachers",h:"c98e322b21895bbdcda47408cba373936fd6590527b48ad7aa60985a386dc6bc",role:"t",name:"Teachers"},
 {l:"rolan.abdrakhmanov",h:"799d329e36b10695973a7e33c58e552712393502319c75fe0d75781fd45911c0",role:"s",g:"1тех б",name:"Абдрахманов Ролан"},
-{l:"marzhan.akzambek",h:"45cde1e7a93c86f0c2723d7c9ada24809b0c23c43a3c202d147dc46550035ed0",role:"s",g:"1тех б",name:"Акзамбек Маржан"},
+{l:"marzhan.akzambek",h:"45cde1e7a93c86f0c2723d7c9ada24809b0c23c43a3c202d147dc46550035ed0",role:"s",g:"1тех б",name:"Ақзамбек Маржан"},
 {l:"akhmet.bizharasov",h:"216a6aefef1ea0215a8fc43b468930c8dbc5a6137677455b57ec10a00409530f",role:"s",g:"1тех б",name:"Бижарасов Ахмет"},
-{l:"diara.boranbes",h:"d29a556fbf577fba8da879aee08d9aadc8dd363bdccf4b7562deaf1e5e8fd240",role:"s",g:"1тех б",name:"Боранбес Диара"},
-{l:"dmitriy.galaev",h:"1e7eb44c8c4aad459fb203bc1f31712720e52bbb3a29f873be5b1d4ceeb70e95",role:"s",g:"1тех б",name:"Галаев Дмитрий"},
-{l:"andrey.irkli",h:"0bf99580b2be7628a0fedde49ce46989166d3eca85cf1aecd4458068761c99e9",role:"s",g:"1тех б",name:"Иркли Андрей"},
+{l:"dinara.boranbek",h:"7c440447c8c3b896797bf84f70551f073b70105b7eb9183bc596e67e1b5d9149",role:"s",g:"1тех б",name:"Боранбек Динара"},
+{l:"dmitriy.gadaev",h:"49d80c291d0be290bf85521b76561209e9ddd0a3a48b852e07c29c28ca5c8000",role:"s",g:"1тех б",name:"Гадаев Дмитрий"},
+{l:"andrey.irkliy",h:"77842598e277a8b49ffd0fb76afadfe8677c33ecacafa761aff868f558638a92",role:"s",g:"1тех б",name:"Ирклий Андрей"},
 {l:"altyn.isabaeva",h:"901ee7f9ac8797f6328387a2990a59a96de75ea7e016f7deb424798df29ec1d3",role:"s",g:"1тех б",name:"Исабаева Алтын"},
-{l:"mariya.islamova",h:"030068f37bb74a8508641c4a51fe1dcada596fbbd872b648419ad66951890a4b",role:"s",g:"1тех б",name:"Исламова Мария"},
-{l:"aziza.kasymova",h:"623c9cc87950c218cdabf060fb9d79ec6391fe30a752e3ee082c816a514e2dfe",role:"s",g:"1тех б",name:"Касымова Азиза"},
+{l:"dayana.islamzhan",h:"c7931079e70071a5ba6c4c9e25385b0b812084a4e286fe96c8c9c1edae1b4267",role:"s",g:"1тех б",name:"Исламжан Даяна"},
+{l:"azizam.kasymova",h:"3df6e467b950fc283e5bae645a8475f1854540fff0400cf825920156156177ef",role:"s",g:"1тех б",name:"Касымова Азизам"},
 {l:"dameli.kasymkhanova",h:"4e8c7201982209a8d6ef150fef660f4cc356d58ce429ed9bf617acfe311284c7",role:"s",g:"1тех б",name:"Касымханова Дамели"},
 {l:"arina.magdina",h:"6d8da7c7c1376764d7fcfa23dae9046b0438567459a724c27c4c11b80d6af0a7",role:"s",g:"1тех б",name:"Магдина Арина"},
-{l:"zarema.madanzat",h:"ee265d99f5c20f460f9e3bddd79cd93a6fbd587e3e2454dd70aac3ec8bfc68a0",role:"s",g:"1тех б",name:"Маданьзат Зарема"},
+{l:"zarema.madanyat",h:"73ad0c07d2f6e134b346cdf9f53f50cbd4756c4457978f3a36d71a224f53ef1e",role:"s",g:"1тех б",name:"Маданьят Зарема"},
 {l:"denis.oleynikov",h:"2ff72e0b4e362f68e5a059f6e0d7cf856cceb937e1e0fa0e650a20dddfa6a0f9",role:"s",g:"1тех б",name:"Олейников Денис"},
-{l:"raymar.ostanov",h:"12aa9d77e627cb6e4ff1a7832252359266a77e984fa5550788258d92b5e3f4ec",role:"s",g:"1тех б",name:"Останов Раймар"},
-{l:"ruslan.oparov",h:"9b06149b9ca36897419e026ad1eb65e84b5de020014eff2c150ebb6ca4572e57",role:"s",g:"1тех б",name:"Опаров Руслан"},
+{l:"ratmir.ospanov",h:"b1057d25c6a3d98338c8ad211a4c906d30cce2c0df567ac3bf6fc4f6b6654fc4",role:"s",g:"1тех б",name:"Оспанов Ратмир"},
+{l:"ruslan.osharov",h:"1daa607c3b2fbddfa973a685c7aad2ee882db181607d1eabaaba3cb26af43206",role:"s",g:"1тех б",name:"Ошаров Руслан"},
 {l:"bolat.rakhmatullin",h:"4317a5b1a1be95f5838bce08aec995067fda8ce438d9f40877d90c39b7f252be",role:"s",g:"1тех б",name:"Рахматуллин Болат"},
 {l:"altungul.sadirova",h:"26fbc6f4fbc7b423c20f52464cf0cabeeaa1c4fbefac5482d75e5afad438d566",role:"s",g:"1тех б",name:"Садирова Алтунгуль"},
 {l:"yaroslav.torba",h:"779dcb54539b55d63e070276d4a57938096c619823aed1ec8be252ffc69013c0",role:"s",g:"1тех б",name:"Торба Ярослав"},
 {l:"saida.usenova",h:"74aa5a1a521ea5c718b602e1a88ef96f0d4eed00739b85e9ed9cd382fd989bb1",role:"s",g:"1тех б",name:"Усенова Саида"},
 {l:"mikhail.filippov",h:"ce2019ed633bcdcd1f1eac0b7c276bf0b3cbfa97b08cc2d06a7bf3755cf17fc2",role:"s",g:"1тех б",name:"Филиппов Михаил"},
-{l:"darya.khanifova",h:"813417e4323c5539589903d9ddbd896568a3798be23a983f33204b1eb13e7462",role:"s",g:"1тех б",name:"Ханифова Дарья"},
+{l:"dayana.khanifova",h:"f41dcc27da3d780e80e91ab9d24c0a385d76f3c876ae901e71b7f451a6071ce2",role:"s",g:"1тех б",name:"Ханифова Даяна"},
 {l:"aleksandr.khon",h:"702fa32f2bae33a1d4e3c4bef581673d0340237d8514bd28e99e31881b7bd0eb",role:"s",g:"1тех б",name:"Хон Александр"},
 {l:"alena.khon",h:"b1839d0b2af35373b3d00fb6624b6e86cd21cce22d956923c6fb5dbfec7b115a",role:"s",g:"1тех б",name:"Хон Алёна"}
 ];
