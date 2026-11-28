@@ -176,6 +176,39 @@ main:has(.hero){max-width:1120px}
 }
 .lgr{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}.lgr:last-child{border:0}.lgr .g{min-width:36px;height:24px;font-size:13px;margin:0 1px}
 @media (max-width:640px){.lgr{grid-template-columns:1fr}}
+
+/* ===== северное сияние в шапке ===== */
+header{background:radial-gradient(1.2px 1.2px at 6% 22%,#fff,transparent),radial-gradient(1px 1px at 19% 68%,#dfe,transparent),radial-gradient(1.2px 1.2px at 33% 30%,#fff,transparent),radial-gradient(1px 1px at 47% 16%,#fff,transparent),radial-gradient(1.2px 1.2px at 61% 58%,#efe,transparent),radial-gradient(1px 1px at 74% 24%,#fff,transparent),radial-gradient(1.2px 1.2px at 88% 62%,#fff,transparent),radial-gradient(1px 1px at 95% 18%,#fff,transparent),linear-gradient(180deg,#06121d 0%,#0a2230 100%);overflow:hidden;box-shadow:0 calc(-1*env(safe-area-inset-top,0px)) 0 0 #06121d,0 2px 16px rgba(40,20,90,.3)}
+header::before{content:"";position:absolute;inset:-40% -10% -10%;z-index:0;pointer-events:none;filter:blur(9px);
+background:radial-gradient(34% 85% at 10% 100%,rgba(52,224,150,.8),transparent 72%),radial-gradient(30% 95% at 33% 108%,rgba(34,211,238,.55),transparent 72%),radial-gradient(34% 100% at 58% 100%,rgba(52,224,150,.55),transparent 72%),radial-gradient(36% 100% at 80% 102%,rgba(139,92,246,.8),transparent 72%),radial-gradient(26% 90% at 98% 90%,rgba(217,70,239,.55),transparent 72%);
+animation:aurA 14s ease-in-out infinite alternate}
+header::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+background:repeating-linear-gradient(90deg,transparent 0 16px,rgba(170,255,225,.11) 21px,transparent 30px,transparent 52px,rgba(200,170,255,.12) 58px,transparent 68px);
+-webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.2) 75%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.2) 75%,transparent 100%);
+animation:aurB 11s ease-in-out infinite alternate}
+@keyframes aurA{from{transform:translateX(-5%) scaleY(.9)}to{transform:translateX(5%) scaleY(1.2)}}
+@keyframes aurB{from{background-position:0 0;opacity:.55}to{background-position:90px 0;opacity:1}}
+@media (prefers-reduced-motion:reduce){header::before,header::after{animation:none}}
+.bar{position:relative;z-index:1}
+@media (min-width:641px){nav{position:relative;z-index:1}nav button{color:rgba(255,255,255,.88);text-shadow:0 1px 3px rgba(0,20,30,.7)}nav button.on{color:#fff}}
+.logo,#who{text-shadow:0 1px 4px rgba(0,20,30,.65)}
+body:has(.hero) header::before,body:has(.hero) header::after{display:none}
+body:has(.hero) header{background:transparent;overflow:visible}
+/* ===== барсы по бокам ===== */
+.bars{display:none}
+@media (min-width:1250px){
+.bars{display:block}
+.bars i{position:fixed;z-index:0;pointer-events:none;aspect-ratio:420/230;width:min(270px,calc((100vw - 980px)/2 - 28px));background:var(--pur);opacity:.24;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20420%20230'%3E%3Cdefs%3E%3Cmask%20id='m'%20maskUnits='userSpaceOnUse'%20x='0'%20y='0'%20width='420'%20height='230'%3E%3Crect%20width='420'%20height='230'%20fill='%23fff'/%3E%3Cg%20fill='none'%20stroke='%23000'%20stroke-width='3.6'%20stroke-linecap='round'%3E%3Ccircle%20cx='140'%20cy='108'%20r='8'/%3E%3Ccircle%20cx='172'%20cy='98'%20r='9'/%3E%3Ccircle%20cx='205'%20cy='104'%20r='8'/%3E%3Ccircle%20cx='238'%20cy='100'%20r='9'/%3E%3Ccircle%20cx='155'%20cy='135'%20r='8'/%3E%3Ccircle%20cx='190'%20cy='132'%20r='9'/%3E%3Ccircle%20cx='224'%20cy='134'%20r='8'/%3E%3Ccircle%20cx='256'%20cy='128'%20r='7'/%3E%3Ccircle%20cx='126'%20cy='130'%20r='6'/%3E%3Ccircle%20cx='268'%20cy='104'%20r='7'/%3E%3Cpath%20d='M52,128%20q10,-4%2018,3'/%3E%3Cpath%20d='M40,150%20q11,-2%2020,6'/%3E%3Cpath%20d='M38,172%20q11,0%2019,5'/%3E%3Cpath%20d='M62,106%20q8,-6%2017,-2'/%3E%3C/g%3E%3Cg%20fill='%23000'%3E%3Ccircle%20cx='318'%20cy='88'%20r='3'/%3E%3Ccircle%20cx='330'%20cy='82'%20r='2.6'/%3E%3Ccircle%20cx='306'%20cy='98'%20r='2.6'/%3E%3Ccircle%20cx='344'%20cy='90'%20r='2.4'/%3E%3Ccircle%20cx='282'%20cy='182'%20r='3'/%3E%3Ccircle%20cx='300'%20cy='170'%20r='2.6'/%3E%3Ccircle%20cx='118'%20cy='178'%20r='3'/%3E%3Ccircle%20cx='104'%20cy='166'%20r='2.6'/%3E%3Ccircle%20cx='186'%20cy='176'%20r='2.6'/%3E%3Ccircle%20cx='168'%20cy='164'%20r='2.4'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask='url(%23m)'%20fill='%23000'%20stroke='%23000'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M112,104%20C70,92%2034,112%2030,150%20C27,182%2050,198%2074,184'%20fill='none'%20stroke-width='26'/%3E%3Cpath%20d='M250,140%20L226,196'%20fill='none'%20stroke-width='22'/%3E%3Cpath%20d='M160,142%20L186,196'%20fill='none'%20stroke-width='22'/%3E%3Cellipse%20cx='224'%20cy='203'%20rx='17'%20ry='8'%20stroke='none'/%3E%3Cellipse%20cx='188'%20cy='203'%20rx='17'%20ry='8'%20stroke='none'/%3E%3Cpath%20d='M112,98%20C150,70%20250,66%20292,86%20C312,96%20312,126%20296,142%20C262,164%20150,166%20118,150%20C98,138%2098,112%20112,98Z'%20stroke='none'/%3E%3Cpath%20d='M282,84%20C300,66%20322,66%20336,76%20L338,112%20C318,122%20296,126%20280,122Z'%20stroke='none'/%3E%3Cellipse%20cx='326'%20cy='94'%20rx='33'%20ry='27'%20stroke='none'/%3E%3Cellipse%20cx='354'%20cy='104'%20rx='17'%20ry='13'%20stroke='none'/%3E%3Ccircle%20cx='307'%20cy='72'%20r='10'%20stroke='none'/%3E%3Ccircle%20cx='337'%20cy='70'%20r='9'%20stroke='none'/%3E%3Cpath%20d='M282,142%20L312,196'%20fill='none'%20stroke-width='26'/%3E%3Cpath%20d='M128,144%20L96,194'%20fill='none'%20stroke-width='26'/%3E%3Cellipse%20cx='316'%20cy='203'%20rx='19'%20ry='9'%20stroke='none'/%3E%3Cellipse%20cx='94'%20cy='202'%20rx='19'%20ry='9'%20stroke='none'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20420%20230'%3E%3Cdefs%3E%3Cmask%20id='m'%20maskUnits='userSpaceOnUse'%20x='0'%20y='0'%20width='420'%20height='230'%3E%3Crect%20width='420'%20height='230'%20fill='%23fff'/%3E%3Cg%20fill='none'%20stroke='%23000'%20stroke-width='3.6'%20stroke-linecap='round'%3E%3Ccircle%20cx='140'%20cy='108'%20r='8'/%3E%3Ccircle%20cx='172'%20cy='98'%20r='9'/%3E%3Ccircle%20cx='205'%20cy='104'%20r='8'/%3E%3Ccircle%20cx='238'%20cy='100'%20r='9'/%3E%3Ccircle%20cx='155'%20cy='135'%20r='8'/%3E%3Ccircle%20cx='190'%20cy='132'%20r='9'/%3E%3Ccircle%20cx='224'%20cy='134'%20r='8'/%3E%3Ccircle%20cx='256'%20cy='128'%20r='7'/%3E%3Ccircle%20cx='126'%20cy='130'%20r='6'/%3E%3Ccircle%20cx='268'%20cy='104'%20r='7'/%3E%3Cpath%20d='M52,128%20q10,-4%2018,3'/%3E%3Cpath%20d='M40,150%20q11,-2%2020,6'/%3E%3Cpath%20d='M38,172%20q11,0%2019,5'/%3E%3Cpath%20d='M62,106%20q8,-6%2017,-2'/%3E%3C/g%3E%3Cg%20fill='%23000'%3E%3Ccircle%20cx='318'%20cy='88'%20r='3'/%3E%3Ccircle%20cx='330'%20cy='82'%20r='2.6'/%3E%3Ccircle%20cx='306'%20cy='98'%20r='2.6'/%3E%3Ccircle%20cx='344'%20cy='90'%20r='2.4'/%3E%3Ccircle%20cx='282'%20cy='182'%20r='3'/%3E%3Ccircle%20cx='300'%20cy='170'%20r='2.6'/%3E%3Ccircle%20cx='118'%20cy='178'%20r='3'/%3E%3Ccircle%20cx='104'%20cy='166'%20r='2.6'/%3E%3Ccircle%20cx='186'%20cy='176'%20r='2.6'/%3E%3Ccircle%20cx='168'%20cy='164'%20r='2.4'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask='url(%23m)'%20fill='%23000'%20stroke='%23000'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M112,104%20C70,92%2034,112%2030,150%20C27,182%2050,198%2074,184'%20fill='none'%20stroke-width='26'/%3E%3Cpath%20d='M250,140%20L226,196'%20fill='none'%20stroke-width='22'/%3E%3Cpath%20d='M160,142%20L186,196'%20fill='none'%20stroke-width='22'/%3E%3Cellipse%20cx='224'%20cy='203'%20rx='17'%20ry='8'%20stroke='none'/%3E%3Cellipse%20cx='188'%20cy='203'%20rx='17'%20ry='8'%20stroke='none'/%3E%3Cpath%20d='M112,98%20C150,70%20250,66%20292,86%20C312,96%20312,126%20296,142%20C262,164%20150,166%20118,150%20C98,138%2098,112%20112,98Z'%20stroke='none'/%3E%3Cpath%20d='M282,84%20C300,66%20322,66%20336,76%20L338,112%20C318,122%20296,126%20280,122Z'%20stroke='none'/%3E%3Cellipse%20cx='326'%20cy='94'%20rx='33'%20ry='27'%20stroke='none'/%3E%3Cellipse%20cx='354'%20cy='104'%20rx='17'%20ry='13'%20stroke='none'/%3E%3Ccircle%20cx='307'%20cy='72'%20r='10'%20stroke='none'/%3E%3Ccircle%20cx='337'%20cy='70'%20r='9'%20stroke='none'/%3E%3Cpath%20d='M282,142%20L312,196'%20fill='none'%20stroke-width='26'/%3E%3Cpath%20d='M128,144%20L96,194'%20fill='none'%20stroke-width='26'/%3E%3Cellipse%20cx='316'%20cy='203'%20rx='19'%20ry='9'%20stroke='none'/%3E%3Cellipse%20cx='94'%20cy='202'%20rx='19'%20ry='9'%20stroke='none'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain}
+.bars .a{bottom:9vh}
+.bars .b{bottom:calc(9vh + 150px);width:min(170px,calc((100vw - 980px)/4));opacity:.14}
+.bars .l{left:14px;transform:scaleX(-1)}
+.bars .r{right:14px}
+.bars .l.b{left:46px}.bars .r.b{right:46px}
+body:has(.hero) .bars i{background:#fff;opacity:.2}
+body:has(.hero) .bars i{width:min(270px,calc((100vw - 1120px)/2 - 28px))}
+body:has(.hero) .bars .b{width:min(170px,calc((100vw - 1120px)/4))}
+body:has(.hero) .bars .b{opacity:.12}
+}
 </style>
 </head>
 <body>
@@ -186,6 +219,7 @@ main:has(.hero){max-width:1120px}
   </div>
   <nav id="nav"></nav>
 </header>
+<div class="bars" aria-hidden="true"><i class="l a"></i><i class="l b"></i><i class="r a"></i><i class="r b"></i></div>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
 <button class="btn" id="nx" type="button" hidden>Дальше ↓</button>
@@ -303,6 +337,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):0;
 const gc=v=>`<span class="g g${v>=90?5:v>=75?4:v>=60?3:2}">${v}</span>`;
 const LOGV=["Торба Ярослав"],canLog=()=>!!(S.user&&S.user.role==="s"&&LOGV.includes(S.user.name));
+const CLRG=`<div class="card clr"><b>Очистка оценок</b><p class="due" style="margin:6px 0 12px">Удалит все баллы, аттестации и оценки сессии у всех студентов по всем предметам. Действие нельзя отменить. Кнопка включится после ввода кода активации.</p><div class="row"><input type="password" id="cc" placeholder="Код активации" autocomplete="off" aria-label="Код активации"><button class="btn danger" id="cb" disabled>Очистить все оценки</button></div></div>`;
 const mySubj=()=>S.user&&S.user.role==="t"&&Array.isArray(S.user.subj)?S.user.subj:[];
 const curSj=()=>{const m=mySubj();return m.includes(S.jsub)?S.jsub:m[0]};
 function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Баллы"],["hw","Домашние задания"],["ms","Сообщения"+(S.unread?" ("+S.unread+")":"")]].concat(canLog()?[["lg","Логи"]]:[]):[["sch","Расписание"],["jr","Журнал"],["th","Задать домашнее"],["ms","Сообщения"]]}
@@ -333,7 +368,7 @@ function render(){
       if(e.act==="clear")return `<div class="lgr">${w}<div><b>${esc(e.by)}</b>: удалены все оценки всех студентов${e.g?" (открыта группа "+esc(e.g)+")":""}</div></div>`;
       const nm=SUBJ[e.sj]||"предмет "+e.sj,act=e.v==null?"балл удалён"+(e.o!=null?" (был "+gc(e.o)+")":""):e.o==null?"балл "+gc(e.v):"балл изменён "+gc(e.o)+" → "+gc(e.v);
       return `<div class="lgr">${w}<div><b>${esc(e.by)}</b>: ${act}<div class="due">${esc(e.n)} · ${esc(nm)} · ${esc(kd(e.k))}${e.g?" · "+esc(e.g):""}</div></div></div>`};
-    A.innerHTML=`<h2>Логи</h2>${syncNote()}<p class="due" style="margin:0 0 12px">Кто и когда ставил, менял и удалял баллы. Время по Казахстану (UTC+5). Показаны последние 300 записей, новые сверху.</p><div class="card">${LGerr?'<div class="empty">Не удалось загрузить логи ('+esc(LGerr)+').</div>':!LGok?'<div class="empty">Загрузка…</div>':LG.length?LG.map(row).join(""):'<div class="empty">Записей пока нет. Они появятся, когда преподаватель поставит или изменит балл.</div>'}</div>`;
+    A.innerHTML=`<h2>Логи</h2>${syncNote()}<p class="due" style="margin:0 0 12px">Кто и когда ставил, менял и удалял баллы. Время по Казахстану (UTC+5). Показаны последние 300 записей, новые сверху.</p><div class="card">${LGerr?'<div class="empty">Не удалось загрузить логи ('+esc(LGerr)+').</div>':!LGok?'<div class="empty">Загрузка…</div>':LG.length?LG.map(row).join(""):'<div class="empty">Записей пока нет. Они появятся, когда преподаватель поставит или изменит балл.</div>'}</div>${CLRG}`;
   }else if(S.tab==="gr"){
     A.innerHTML=`<h2>Баллы</h2>${syncNote()}<div class="card">${SUBJ.map((n,i)=>{const g=vals(S.user.name,i);return `<div class="sj"><div class="sjh"><b>${n}</b><span class="avg">${g.length?"ср. "+Math.round(avg(g)):'<span class="t">нет баллов</span>'}</span></div>${g.length?`<div class="sjg">${g.map(gc).join("")}</div>`:""}<div class="sjm"><span>Аттестации: ${atts(S.user.name,i)}</span><span>Сессия 1: ${attb(S.user.name,i,"s")}</span><span>Сессия 2: ${attb(S.user.name,i,"s2")}</span></div></div>`}).join("")}</div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 0–59 — низкий уровень.</p>`;
   }else if(S.tab==="hw"){
@@ -353,7 +388,7 @@ function render(){
     const M=S.msgs.filter(m=>(m.g||GROUPS[0].id)===S.grp),me=m=>m.by?m.by===S.user.name:!!m.me,
       wh=m=>{const n=m.by?(me(m)?"Вы":(m.r==="t"&&m.by==="Teachers"?"Преподаватель":m.by)):m.w,d=m.ts?new Date(m.ts):null;return esc(n)+(d?" · "+pad(d.getDate())+"."+pad(d.getMonth()+1)+" "+pad(d.getHours())+":"+pad(d.getMinutes()):"")};
     A.innerHTML=`<h2>Сообщения</h2>${syncNote()}<div class="card chat">${M.length?M.map(m=>`<div class="msg ${me(m)?"me":""}"><div class="who">${wh(m)}</div>${esc(m.t)}</div>`).join(""):'<div class="empty">Сообщений пока нет.</div>'}
-    <div class="compose"><input type="text" id="mt" placeholder="Сообщение" aria-label="Сообщение" enterkeyhint="send" autocomplete="off" maxlength="1000"><button class="btn" id="mb">Отправить</button></div></div>${S.role==="t"?`<div class="card clr"><b>Очистка чата</b><p class="due" style="margin:6px 0 12px">Удалит все сообщения группы ${esc(S.grp)} у всех участников. Действие нельзя отменить. Кнопка включится после ввода кода активации.</p><div class="row"><input type="password" id="cc2" placeholder="Код активации" autocomplete="off" aria-label="Код активации"><button class="btn danger" id="cb2" disabled>Очистить чат</button></div></div>`:""}`;
+    <div class="compose"><input type="text" id="mt" placeholder="Сообщение" aria-label="Сообщение" enterkeyhint="send" autocomplete="off" maxlength="1000"><button class="btn" id="mb">Отправить</button></div></div>${canLog()?`<div class="card clr"><b>Очистка чата</b><p class="due" style="margin:6px 0 12px">Удалит все сообщения группы ${esc(S.grp)} у всех участников. Действие нельзя отменить. Кнопка включится после ввода кода активации.</p><div class="row"><input type="password" id="cc2" placeholder="Код активации" autocomplete="off" aria-label="Код активации"><button class="btn danger" id="cb2" disabled>Очистить чат</button></div></div>`:""}`;
   }
   if(S.role==="t")A.insertAdjacentHTML("afterbegin",grpBar());
   A.insertAdjacentHTML("afterbegin",notifBar());
@@ -400,8 +435,7 @@ function journalHTML(){
 ${st.map((n,r)=>{const o=((S.gr[n]||{})[sj])||{},A=((S.at[n]||{})[sj])||{};
 const ci=(attr,v,ph,cls)=>`<td class="${cls}"><input class="cell ${v!==undefined?"cl"+lvl(v):""}" ${attr} data-r="${r}" value="${v===undefined?"":v}" placeholder="${ph}" inputmode="numeric" aria-label="${n}"></td>`;
 return `<tr>${cols.map(c=>{if(c.d)return ci(`data-d="${c.d}"`,o[c.d],"","");const pv=L.slice(c.i-7,c.i+1).map(d=>o[d]).filter(x=>x!==undefined);return ci(`data-k="${px}${c.a}"`,A[px+c.a],pv.length?Math.round(avg(pv)):"","at")}).join("")}<td class="avg" id="av${r}">${jAvg(n,sj)}</td>${ses?ci(`data-k="${sk}"`,A[sk],"","at"):""}</tr>`}).join("")}</table></div></div>
-<p class="due">Введите балл 0–100 и нажмите Enter: он сохранится, курсор перейдёт к следующему студенту. Чтобы изменить балл, поправьте число и снова нажмите Enter. Пустая ячейка удаляет балл. В колонке «Атт.» серое число — среднее за последние 8 уроков, его можно заменить своим баллом.</p>
-<div class="card clr"><b>Очистка оценок</b><p class="due" style="margin:6px 0 12px">Удалит все баллы, аттестации и оценки сессии у всех студентов по всем предметам. Действие нельзя отменить. Кнопка включится после ввода кода активации.</p><div class="row"><input type="password" id="cc" placeholder="Код активации" autocomplete="off" aria-label="Код активации"><button class="btn danger" id="cb" disabled>Очистить все оценки</button></div></div>`}
+<p class="due">Введите балл 0–100 и нажмите Enter: он сохранится, курсор перейдёт к следующему студенту. Чтобы изменить балл, поправьте число и снова нажмите Enter. Пустая ячейка удаляет балл. В колонке «Атт.» серое число — среднее за последние 8 уроков, его можно заменить своим баллом.</p>`}
 function commit(el){
   const r=+el.dataset.r,d=el.dataset.k||el.dataset.d,n=GROUPS[gi(S.grp)].st[r],sj=curSj();
   if(sj===undefined||!mySubj().includes(sj)){toast("Баллы можно ставить только по своему предмету");render();return false}
@@ -415,8 +449,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mt"){
   if(!commit(el))return;const nx=document.querySelector(`.cell[data-r="${+el.dataset.r+1}"][${el.dataset.k?"data-k":"data-d"}="${el.dataset.k||el.dataset.d}"]`);if(nx){nx.focus();nx.select()}});
 const CLRH="b5aadfa854d318ad79176462927b108ca8fb4bf83d3cdcd4bb9798baf9767f90";
 const chk=async v=>(await H("clear|"+v.trim()))===CLRH;
-async function clearAll(){const i=document.getElementById("cc");if(S.role!=="t"||!i||!(await chk(i.value))){toast("Неверный код");return}S.gr={};S.at={};wr("DELETE","gr");wr("DELETE","at");logClear();save();render();toast("Все оценки удалены")}
-async function clearChat(){const i=document.getElementById("cc2");if(S.role!=="t"||!i||!(await chk(i.value))){toast("Неверный код");return}
+async function clearAll(){const i=document.getElementById("cc");if(!canLog()||!i||!(await chk(i.value))){toast("Неверный код");return}S.gr={};S.at={};wr("DELETE","gr");wr("DELETE","at");logClear();save();render();toast("Все оценки удалены")}
+async function clearChat(){const i=document.getElementById("cc2");if(!canLog()||!i||!(await chk(i.value))){toast("Неверный код");return}
   const ids=S.msgs.filter(m=>(m.g||GROUPS[0].id)===S.grp).map(m=>m.id).filter(Boolean);
   const o={};ids.forEach(id=>{o[id]=null});if(ids.length)wr("PATCH","msgs",o);
   S.msgs=S.msgs.filter(m=>(m.g||GROUPS[0].id)!==S.grp);save();render();toast("Чат группы очищен")}
