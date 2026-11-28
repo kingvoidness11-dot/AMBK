@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18212d" media="(prefers-color-scheme: dark)">
 <title>ЭлДневник — электронный школьный дневник</title>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -14,17 +16,17 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
-.bar{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{max-width:980px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-weight:700;font-size:20px;padding-left:12px;border-left:4px solid var(--red)}
 .sp{flex:1}
 .seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;cursor:pointer}
 .seg button.on{background:var(--paper);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
-nav{max-width:980px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav{max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;gap:4px;overflow-x:auto}
 nav button{border:0;background:none;color:var(--mut);font:inherit;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:500}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+main{max-width:980px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 h2{font-size:22px;margin:0 0 14px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
 .days{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
@@ -63,6 +65,74 @@ input[type=text]{flex:1;min-width:160px}
 .toast.show{opacity:1}
 @media (max-width:520px){.lesson{grid-template-columns:58px 1fr}.lesson .room{grid-column:2}}
 .clr{border-color:var(--red)}.clr input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);flex:1;min-width:160px}.btn.danger{background:var(--red)}
+/* ===== мобильная версия ===== */
+html{-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+nav:empty{display:none}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow:visible}
+.days button{padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;min-height:50px}
+.days button .dd{font-size:12px;opacity:.75}
+.lesson .due{margin-top:2px}.lesson{padding:10px 0}
+.sj{padding:12px 0;border-bottom:1px solid var(--line)}.sj:last-child{border:0}
+.sjh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sjg{margin:4px -2px 2px}.avg .t{font-weight:400}
+.sjm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font-size:13px;color:var(--mut)}
+.jl{flex-basis:150px}
+.jn{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;line-height:1.2;font-size:14px}
+.jn b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.jn small{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+.jr{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+#nx{position:fixed;right:12px;bottom:12px;z-index:7;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+@media (pointer:coarse){.btn,select,.days button{min-height:44px}}
+@media (max-width:640px){
+.bar{padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));gap:8px;flex-wrap:nowrap}.logo{font-size:18px;white-space:nowrap}.bar .sp{display:none}
+#who{flex:1;min-width:0;text-align:right;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lo{padding:6px 12px;min-height:36px;flex:none}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:none;margin:0;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);gap:0;background:var(--paper);border-top:1px solid var(--line);z-index:6;overflow:visible}
+nav button{flex:1;padding:8px 2px 9px;font-size:12px;line-height:1.2;white-space:normal;border-bottom:0;border-top:3px solid transparent;min-height:54px}
+nav button.on{border-top-color:var(--acc)}
+main{padding:14px max(12px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left))}
+h2{font-size:20px;margin-bottom:12px}
+.card{padding:14px 12px}
+.login{margin:16px auto}
+.toast{bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:90vw;text-align:center}
+#jp{flex:1 1 100%}.row .sp{display:none}#jm{flex:1 1 0;min-width:0}
+.frm>*{flex:1 1 100%}
+.jl{flex-basis:112px}.jh,.jn{padding:0 8px}.cell{width:46px}
+.msg{max-width:92%}
+}
+input[type=date]{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0}
+.sync{font-size:13px;color:var(--mut);margin:0 0 12px}
+.hwd{border:0;background:none;color:var(--red);font:inherit;font-size:14px;cursor:pointer;padding:4px 0}
+.syncwarn{background:#fff4d6;color:#4a3500;border:1px solid #e0a21a;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .syncwarn{background:#3a2e10;color:#f4dfa6;border-color:#8a6a1c}}
+.sync .good{color:var(--ok)}.sync .bad{color:var(--red)}
+.jinfo summary::before{content:"▸";display:inline-block;width:18px}.jinfo[open] summary::before{content:"▾"}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.out):not(.danger),:root:not([data-theme="light"]) .days button.on{color:#0e1a33}}
+.compose{display:flex;gap:8px;margin-top:12px}
+.compose input{flex:1}
+.compose .btn{flex:none}
+.login input,.compose input,#tt,#td,#tp{font-size:16px}
+@media (pointer:coarse){
+.hw input{width:24px;height:24px;margin-top:2px}
+.hwd{min-height:44px;padding:8px 0 8px 12px}
+input[type=text],input[type=date],input[type=password],.login input{min-height:44px}
+.seg button{min-height:40px}
+nav button{min-height:48px}
+}
+@media (max-width:640px){
+.chat{display:flex;flex-direction:column;min-height:calc(100vh - 250px);min-height:calc(100dvh - 250px)}
+.compose{position:sticky;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--paper);margin:auto -12px -14px;padding:10px 12px;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+.compose input{min-width:0}
+.hw{gap:14px}
+.sjm{gap:2px 12px}
+}
+@media (max-width:360px){
+.logo{font-size:16px;padding-left:8px}
+#who{display:none}#lo{margin-left:auto}
+nav button{font-size:11px}
+.cell{width:42px}
+}
 </style>
 </head>
 <body>
@@ -75,7 +145,11 @@ input[type=text]{flex:1;min-width:160px}
 </header>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
+<button class="btn" id="nx" type="button" hidden>Дальше ↓</button>
 <script>
+/* Общая база для сообщений, заданий и оценок (Firebase Realtime Database, адрес вида https://имя-default-rtdb.firebaseio.com).
+   Пока пусто, всё хранится только в браузере этого устройства. Подробности в README. */
+const DB_URL="";
 const SUBJ=["Химия","Русский язык","Информатика","Биология","История Казахстана","Иностранный язык","Қазақ тілі и әдебиет","Русская литература","Всемирная история","Физика","География","Физическая культура","Математика","Глобальные компетенции","НВП"];
 const TEACH=["Ингайбекова Г.","Камзина Б. Д.","Малимова Н.","Калыкова Г.","Бегасимова Б. С.","Айдарбекова Н.","Байтурганова Ж.","Камзина Б. Д.","Журьнов Ж.","Желетабыл А.","Чилмембетова Д.","Рамазан А.","Бахытбекулы А.","Оразбекова С.","Буханов М."];
 const DAYS=["Пн","Вт","Ср","Чт","Пт"];
@@ -110,9 +184,38 @@ const defDay=()=>{const g=new Date().getDay();return g%6===0?0:g-1};
 const pick=(sl,p)=>sl[sl.length>1?p:0];
 const onDay=(d,p,sj)=>SCH[d].some(sl=>pick(sl,p)[0]===sj);
 function lessons(sj,sem){const key=sj+"-"+sem;if(LD[key])return LD[key];const r=[],X=SEM[sem-1];for(let t=new Date(X.s);t<=X.e;t.setDate(t.getDate()+1)){const w=t.getDay();if(w%6===0)continue;const ds=iso(t);if(onDay(w-1,wkPar(t),sj)&&!HOL.includes(ds.slice(5)))r.push(ds)}return LD[key]=r}
-let S={user:null,role:"s",tab:"sch",day:[0,1,2,3,4,0,0][(new Date().getDay()+6)%7],gr:{},grp:GROUPS[0].id,at:{},hw:[],msgs:[]};
+let S={user:null,role:"s",tab:"sch",day:[0,1,2,3,4,0,0][(new Date().getDay()+6)%7],gr:{},grp:GROUPS[0].id,at:{},hw:[],msgs:[],done:{}};
 try{const x=JSON.parse(localStorage.getItem("eld7")||"null");if(x)S=Object.assign(S,x)}catch(e){}
 function save(){try{localStorage.setItem("eld7",JSON.stringify(S))}catch(e){}}
+/* ---- общая база: чтение и запись по REST ---- */
+const SYNC=!!DB_URL,enc=encodeURIComponent,nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let syncOk=null,syncErr="";
+const syncText=()=>syncOk===false?'<span class="bad">●</span> Нет связи с общей базой'+(syncErr?" ("+esc(syncErr)+")":"")+". Изменения не дойдут до других.":syncOk?'<span class="good">●</span> Общая база подключена, данные обновляются сами.':"Подключаюсь к общей базе…";
+function setSync(ok,err){syncOk=ok;syncErr=err||"";const e=document.getElementById("sy");if(e)e.innerHTML=syncText()}
+function syncNote(){return SYNC?`<p class="sync" id="sy">${syncText()}</p>`:`<div class="syncwarn" role="status"><b>Общая база не подключена.</b> Сообщения, домашние задания и баллы сохраняются только на этом устройстве, другие их не увидят. ${S.role==="t"?"Подключить базу можно за 5 минут, инструкция в README (раздел «Общая база»).":"Скажите об этом администратору сайта."}</div>`}
+let pend=0,lastW=0,lastSig="",later=false;
+async function api(m,path,body){const r=await fetch(DB_URL.replace(/\/+$/,"")+"/eld"+(path?"/"+path:"")+".json",{method:m,headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+function wr(m,path,body){if(!SYNC)return;pend++;lastW=Date.now();api(m,path,body).then(()=>setSync(true),e=>{setSync(false,e.message);toast("Нет связи с сервером: изменение не дошло до других")}).finally(()=>{pend--;lastW=Date.now()})}
+const gpath=(kind,n,sj,k)=>kind+"/"+enc(n)+"/"+sj+"/"+enc(k);
+const arr2o=x=>Array.isArray(x)?Object.fromEntries(x.map((v,i)=>[i,v]).filter(e=>e[1]!=null)):(x||{});
+const norm=t=>{const o={};for(const n in (t||{}))o[n]=arr2o(t[n]);return o};
+async function pull(force){
+  if(!SYNC||!S.user||pend>0||Date.now()-lastW<2500)return;
+  let d;try{d=await api("GET","");setSync(true)}catch(e){setSync(false,e.message);return}
+  if(pend>0||Date.now()-lastW<2500)return;
+  d=d||{};
+  const hw=Object.values(d.hw||{}).sort((a,b)=>b.ts-a.ts),ms=Object.values(d.msgs||{}).sort((a,b)=>a.ts-b.ts),gr=norm(d.gr),at=norm(d.at);
+  const sig=JSON.stringify([hw,ms,gr,at]);if(sig===lastSig&&!force)return;lastSig=sig;
+  S.hw=hw;S.msgs=ms;S.gr=gr;S.at=at;save();
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest("#app")&&(a.classList.contains("cell")||a.tagName==="SELECT")){later=true;return}
+  const atEnd=S.tab==="ms"&&nearEnd(),keep=["mt","tt","tp","td"].map(id=>{const e=document.getElementById(id);return e&&[id,e.value,e===document.activeElement]}).filter(Boolean);
+  render();keep.forEach(([id,v,f])=>{const e=document.getElementById(id);if(e){e.value=v;if(f)e.focus({preventScroll:true})}});if(atEnd)toEnd()}
+const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-200,toEnd=()=>window.scrollTo(0,document.documentElement.scrollHeight);
+function addMsg(t){const m={id:nid(),g:S.grp,by:S.user.name,r:S.role,t,ts:Date.now()};S.msgs.push(m);wr("PUT","msgs/"+m.id,m);save()}
+function addHw(s,t,d){const h={id:nid(),g:S.grp,s,t,d,by:S.user.name,ts:Date.now()};S.hw.unshift(h);wr("PUT","hw/"+h.id,h);save()}
+function delHw(id){S.hw=S.hw.filter(h=>h.id!==id);wr("DELETE","hw/"+id);save()}
+const dl=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.slice(8)+"."+d.slice(5,7)+"."+d.slice(0,4):esc(d);
 function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):0;
@@ -130,50 +233,56 @@ function render(){
     const M=baseMon();M.setDate(M.getDate()+7*S.wo);
     const dt=i=>{const x=new Date(M);x.setDate(x.getDate()+i);return x},f=d=>pad(d.getDate())+"."+pad(d.getMonth()+1),p=wkPar(M),td=iso(new Date());
     const D=dt(S.day),hol=HOL.includes(iso(D).slice(5)),ins=SEM.some(x=>D>=x.s&&D<=x.e),we=new Date().getDay()%6===0;
-    const body=hol?'<div class="empty">Праздничный день, занятий нет.</div>':!ins?'<div class="empty">Каникулы, занятий нет.</div>':SCH[S.day].map((sl,i)=>{const x=pick(sl,p);return `<div class="lesson"><div class="t">${PARA[i]}</div><div><b>${SUBJ[x[0]]}</b> <span class="due">· ${TEACH[x[0]]}</span></div><div class="room">${rm(x[1])}</div></div>`}).join("");
+    const body=hol?'<div class="empty">Праздничный день, занятий нет.</div>':!ins?'<div class="empty">Каникулы, занятий нет.</div>':SCH[S.day].map((sl,i)=>{const x=pick(sl,p);return `<div class="lesson"><div class="t">${PARA[i]}</div><div><b>${SUBJ[x[0]]}</b> <div class="due">${TEACH[x[0]]} · ${rm(x[1])}</div></div></div>`}).join("");
     A.innerHTML=`<h2>Расписание · ${S.grp}</h2>
     <div class="row" style="align-items:center;margin-bottom:10px"><button class="btn out" data-wn="-1" aria-label="Предыдущая неделя">‹</button><div style="flex:1;text-align:center"><b>${f(M)} – ${f(dt(4))}</b> · ${p?"2/4":"1/3"} неделя${S.wo===0?(we?" · ближайшая":" · текущая"):""}</div>${S.wo!==0?'<button class="btn out" data-wn="0">Сегодня</button>':""}<button class="btn out" data-wn="1" aria-label="Следующая неделя">›</button></div>
-    <div class="days">${DAYS.map((d,i)=>`<button class="${i===S.day?"on":""}" data-d="${i}" ${iso(dt(i))===td?'style="box-shadow:inset 0 -3px 0 var(--red)"':""}>${d} <span style="opacity:.75;font-size:12px">${f(dt(i))}</span></button>`).join("")}</div>
+    <div class="days">${DAYS.map((d,i)=>`<button class="${i===S.day?"on":""}" data-d="${i}" ${iso(dt(i))===td?'style="box-shadow:inset 0 -3px 0 var(--red)"':""}>${d}<span class="dd">${f(dt(i))}</span></button>`).join("")}</div>
     <div class="card">${body}</div>
     <p class="due">Неделя определяется по графику автоматически. Занятия через «/» чередуются: первое на 1/3 неделе, второе на 2/4.</p>`;
   }else if(S.tab==="gr"){
-    A.innerHTML=`<h2>Баллы</h2><div class="card wrap"><table><tr><th>Предмет</th><th>Баллы</th><th>Средний балл</th><th>Аттестации</th><th>Сессия 1</th><th>Сессия 2</th></tr>
-    ${SUBJ.map((n,i)=>{const g=vals(S.user.name,i);return `<tr><td>${n}</td><td>${g.map(gc).join("")||'<span class="t">нет баллов</span>'}</td><td class="avg">${g.length?Math.round(avg(g)):"—"}</td><td>${atts(S.user.name,i)}</td><td>${attb(S.user.name,i,"s")}</td><td>${attb(S.user.name,i,"s2")}</td></tr>`}).join("")}</table></div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 0–59 — низкий уровень.</p>`;
+    A.innerHTML=`<h2>Баллы</h2>${syncNote()}<div class="card">${SUBJ.map((n,i)=>{const g=vals(S.user.name,i);return `<div class="sj"><div class="sjh"><b>${n}</b><span class="avg">${g.length?"ср. "+Math.round(avg(g)):'<span class="t">нет баллов</span>'}</span></div>${g.length?`<div class="sjg">${g.map(gc).join("")}</div>`:""}<div class="sjm"><span>Аттестации: ${atts(S.user.name,i)}</span><span>Сессия 1: ${attb(S.user.name,i,"s")}</span><span>Сессия 2: ${attb(S.user.name,i,"s2")}</span></div></div>`}).join("")}</div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 0–59 — низкий уровень.</p>`;
   }else if(S.tab==="hw"){
-    const L=S.hw.filter(h=>(h.g||GROUPS[0].id)===S.grp);
-    A.innerHTML=`<h2>Домашние задания</h2><div class="card">${L.length?L.map(h=>`<label class="hw ${h.done?"done":""}"><input type="checkbox" data-h="${h.id}" ${h.done?"checked":""}><div><div class="tx"><b>${SUBJ[h.s]}</b>: ${esc(h.t)}</div><div class="due">Срок: ${esc(h.d)}</div></div></label>`).join(""):'<div class="empty">Заданий нет. Можно отдыхать.</div>'}</div>`;
+    const L=S.hw.filter(h=>(h.g||GROUPS[0].id)===S.grp),dn=h=>!!S.done[S.user.name+"|"+h.id];
+    A.innerHTML=`<h2>Домашние задания</h2>${syncNote()}<div class="card">${L.length?L.map(h=>`<label class="hw ${dn(h)?"done":""}"><input type="checkbox" data-h="${h.id}" ${dn(h)?"checked":""}><div><div class="tx"><b>${SUBJ[h.s]}</b>: ${esc(h.t)}</div><div class="due">Срок: ${dl(h.d)}</div></div></label>`).join(""):'<div class="empty">Заданий нет. Можно отдыхать.</div>'}</div>`;
   }else if(S.tab==="jr"){
     A.innerHTML=journalHTML();
   }else if(S.tab==="th"){
-    A.innerHTML=`<h2>Задать домашнее</h2><div class="card"><div class="row">
-    <select id="tp">${SUBJ.map((s,i)=>`<option value="${i}">${s}</option>`).join("")}</select>
-    <input type="text" id="tt" placeholder="Что нужно сделать">
-    <select id="td"><option>завтра</option><option>в пятницу</option><option>через неделю</option></select>
-    <button class="btn" id="tb">Задать</button></div></div>`;
+    const L=S.hw.filter(h=>(h.g||GROUPS[0].id)===S.grp),tm=new Date();tm.setDate(tm.getDate()+1);
+    A.innerHTML=`<h2>Задать домашнее</h2>${syncNote()}<div class="card"><div class="row frm">
+    <select id="tp" aria-label="Предмет">${SUBJ.map((s,i)=>`<option value="${i}">${s}</option>`).join("")}</select>
+    <input type="text" id="tt" placeholder="Что нужно сделать" aria-label="Задание">
+    <label class="due" style="display:flex;align-items:center;gap:8px;flex:1 1 100%">Срок <input type="date" id="td" value="${iso(tm)}" style="flex:1"></label>
+    <button class="btn" id="tb">Задать</button></div></div>
+    <h2 style="font-size:18px">Выданные задания</h2><div class="card">${L.length?L.map(h=>`<div class="hw"><div style="flex:1"><div class="tx"><b>${SUBJ[h.s]}</b>: ${esc(h.t)}</div><div class="due">Срок: ${dl(h.d)}</div></div><button class="hwd" data-hd="${h.id}">Удалить</button></div>`).join(""):'<div class="empty">Пока ничего не задано.</div>'}</div>`;
   }else{
-    A.innerHTML=`<h2>Сообщения</h2><div class="card">${S.msgs.filter(m=>(m.g||GROUPS[0].id)===S.grp).map(m=>`<div class="msg ${m.me?"me":""}"><div class="who">${esc(m.w)}</div>${esc(m.t)}</div>`).join("")}
-    <div class="row" style="margin-top:12px"><input type="text" id="mt" placeholder="Написать сообщение" aria-label="Сообщение"><button class="btn" id="mb">Отправить</button></div></div>`;
+    const M=S.msgs.filter(m=>(m.g||GROUPS[0].id)===S.grp),me=m=>m.by?m.by===S.user.name:!!m.me,
+      wh=m=>{const n=m.by?(me(m)?"Вы":(m.r==="t"?"Преподаватель":m.by)):m.w,d=m.ts?new Date(m.ts):null;return esc(n)+(d?" · "+pad(d.getDate())+"."+pad(d.getMonth()+1)+" "+pad(d.getHours())+":"+pad(d.getMinutes()):"")};
+    A.innerHTML=`<h2>Сообщения</h2>${syncNote()}<div class="card chat">${M.length?M.map(m=>`<div class="msg ${me(m)?"me":""}"><div class="who">${wh(m)}</div>${esc(m.t)}</div>`).join(""):'<div class="empty">Сообщений пока нет.</div>'}
+    <div class="compose"><input type="text" id="mt" placeholder="Сообщение" aria-label="Сообщение" enterkeyhint="send" autocomplete="off" maxlength="1000"><button class="btn" id="mb">Отправить</button></div></div>`;
   }
   if(S.role==="t")A.insertAdjacentHTML("afterbegin",grpBar());
   save();
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.id==="lo"){S.user=null;S.tab="sch";render()}
+  if(b.id==="lo"){S.user=null;S.tab="sch";LR="s";render()}
   else if(b.dataset.lr){LR=b.dataset.lr;loginView()}
   else if(b.id==="li"){doLogin()}
   else if(b.id==="cb"){clearAll()}
-  else if(b.dataset.t){S.tab=b.dataset.t;render()}
+  else if(b.dataset.t){S.tab=b.dataset.t;render();if(S.tab==="ms")toEnd();else window.scrollTo(0,0)}
   else if(b.dataset.d){S.day=+b.dataset.d;render()}
   else if(b.dataset.wn!==undefined){const v=+b.dataset.wn;S.wo=v===0?0:S.wo+v;if(v===0)S.day=defDay();render()}
   else if(b.dataset.mn){S.jmi=Math.min(Math.max(S.jmi+ +b.dataset.mn,0),SEMM.length-1);render()}
-  else if(b.id==="tb"){const t=document.getElementById("tt").value.trim();if(!t){toast("Напишите задание");return}
-    S.hw.unshift({g:S.grp,id:Date.now(),s:+document.getElementById("tp").value,t,d:document.getElementById("td").value,done:false});document.getElementById("tt").value="";toast("Задание добавлено");save()}
-  else if(b.id==="mb"){const i=document.getElementById("mt"),t=i.value.trim();if(!t)return;
-    S.msgs.push({g:S.grp,w:S.role==="s"?"Вы (студент)":"Вы (преподаватель)",t,me:true});render();toast("Сообщение отправлено")}
+  else if(b.id==="tb"){const t=document.getElementById("tt").value.trim(),d=document.getElementById("td").value;
+    if(!t){toast("Напишите задание");return}if(!d){toast("Укажите срок");return}
+    addHw(+document.getElementById("tp").value,t,d);render();toast("Задание добавлено")}
+  else if(b.dataset.hd){delHw(b.dataset.hd);render();toast("Задание удалено")}
+  else if(b.id==="mb"){const t=document.getElementById("mt").value.trim();if(!t)return;
+    addMsg(t);render();toEnd();const i=document.getElementById("mt");if(i)i.focus({preventScroll:true});toast("Отправлено")}
 });
-document.addEventListener("change",e=>{if(e.target.id==="gs"){S.grp=e.target.value;render();return}if(e.target.id==="jm"){S.jmi=+e.target.value;render();return}if(e.target.id==="jp"){S.jsub=+e.target.value;render();return}if(e.target.classList&&e.target.classList.contains("cell")){commit(e.target);return}const h=e.target.dataset&&e.target.dataset.h;if(h){const x=S.hw.find(v=>v.id==h);x.done=e.target.checked;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="gs"){S.grp=e.target.value;render();return}if(e.target.id==="jm"){S.jmi=+e.target.value;render();return}if(e.target.id==="jp"){S.jsub=+e.target.value;render();return}if(e.target.classList&&e.target.classList.contains("cell")){commit(e.target);return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.done[S.user.name+"|"+h]=e.target.checked;render()}});
 let LR="s";
+document.addEventListener("click",e=>{const sm=e.target.closest&&e.target.closest(".jinfo>summary");if(sm){S.jinfo=!sm.parentNode.open;save()}});
 function grpBar(){return `<div class="card"><div class="row" style="align-items:center"><label for="gs"><b>Группа</b></label><select id="gs">${GROUPS.map(g=>`<option value="${g.id}" ${g.id===S.grp?"selected":""}>${g.id}${g.n?" · "+g.n:""}</option>`).join("")}</select><span class="due">студентов: ${GROUPS[gi(S.grp)].st.length}</span></div></div>`}
 const MN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 function vals(n,i){return Object.entries(((S.gr[n]||{})[i])||{}).sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[1])}
@@ -187,9 +296,9 @@ function journalHTML(){
   const M=SEMM[S.jmi],sem=M.sem,L=lessons(sj,sem),pre=M.y+"-"+pad(M.m+1),px=sem===1?"a":"b",cols=[],last=sem===1?3:8,ses=S.jmi===last,sk=sem===1?"s":"s2";
   L.forEach((d,i)=>{if(d.startsWith(pre)){cols.push({d});if((i+1)%8===0)cols.push({a:(i+1)/8,i})}});
   const wk=[0,1].reduce((n,p)=>n+SCH.reduce((m,_,d)=>m+onDay(d,p,sj),0),0)/2,F=t=>t.toLocaleDateString("ru-RU");
-  return `<h2>Журнал</h2><div class="card"><div class="row" style="align-items:center"><select id="jp" aria-label="Предмет">${SUBJ.map((n,i)=>`<option value="${i}" ${i===sj?"selected":""}>${n}</option>`).join("")}</select><span class="sp"></span><button class="btn out" data-mn="-1" ${S.jmi<=0?"disabled":""} aria-label="Предыдущий месяц">‹</button><select id="jm" aria-label="Месяц">${[1,2].map(g=>`<optgroup label="${g} семестр">${SEMM.map((x,i)=>x.sem===g?`<option value="${i}" ${i===S.jmi?"selected":""}>${MN[x.m]} ${x.y}</option>`:"").join("")}</optgroup>`).join("")}</select><button class="btn out" data-mn="1" ${S.jmi>=SEMM.length-1?"disabled":""} aria-label="Следующий месяц">›</button></div>
-<p class="due" style="margin:10px 0 0">${sem} семестр: ${F(SEM[sem-1].s)} — ${F(SEM[sem-1].e)}. Уроков в неделю (в среднем): ${String(wk).replace(".",",")}, за семестр: ${L.length}. Аттестация после каждого 8-го урока: ${Math.floor(L.length/8)} за семестр. Сессия — в конце семестра (${MN[SEMM[last].m].toLowerCase()}).${M.m===0?" Зимние каникулы: 1–14 января, занятия с 15 января.":""}</p></div>
-<div class="card jt"><div class="jl"><div class="jh">Студент</div>${st.map(n=>`<div class="jn" title="${n}">${n}</div>`).join("")}</div><div class="jr"><table><tr>${cols.map(c=>c.d?`<th>${c.d.slice(8)}.${c.d.slice(5,7)}</th>`:`<th class="at">Атт. ${c.a}</th>`).join("")}<th>Ср.</th>${ses?`<th class="at">Сессия</th>`:""}</tr>
+  return `<h2>Журнал</h2>${syncNote()}<div class="card"><div class="row" style="align-items:center"><select id="jp" aria-label="Предмет">${SUBJ.map((n,i)=>`<option value="${i}" ${i===sj?"selected":""}>${n}</option>`).join("")}</select><span class="sp"></span><button class="btn out" data-mn="-1" ${S.jmi<=0?"disabled":""} aria-label="Предыдущий месяц">‹</button><select id="jm" aria-label="Месяц">${[1,2].map(g=>`<optgroup label="${g} семестр">${SEMM.map((x,i)=>x.sem===g?`<option value="${i}" ${i===S.jmi?"selected":""}>${MN[x.m]} ${x.y}</option>`:"").join("")}</optgroup>`).join("")}</select><button class="btn out" data-mn="1" ${S.jmi>=SEMM.length-1?"disabled":""} aria-label="Следующий месяц">›</button></div>
+<details class="jinfo" ${S.jinfo||!matchMedia("(max-width:640px)").matches?"open":""} style="margin-top:10px"><summary class="due" style="cursor:pointer;min-height:32px;display:flex;align-items:center">Сведения о семестре</summary><p class="due" style="margin:6px 0 0">${sem} семестр: ${F(SEM[sem-1].s)} — ${F(SEM[sem-1].e)}. Уроков в неделю (в среднем): ${String(wk).replace(".",",")}, за семестр: ${L.length}. Аттестация после каждого 8-го урока: ${Math.floor(L.length/8)} за семестр. Сессия — в конце семестра (${MN[SEMM[last].m].toLowerCase()}).${M.m===0?" Зимние каникулы: 1–14 января, занятия с 15 января.":""}</p></details></div>
+<div class="card jt"><div class="jl"><div class="jh">Студент</div>${st.map(n=>`<div class="jn" title="${n}"><b>${n.split(" ")[0]}</b><small>${n.split(" ").slice(1).join(" ")}</small></div>`).join("")}</div><div class="jr"><table><tr>${cols.map(c=>c.d?`<th>${c.d.slice(8)}.${c.d.slice(5,7)}</th>`:`<th class="at">Атт. ${c.a}</th>`).join("")}<th>Ср.</th>${ses?`<th class="at">Сессия</th>`:""}</tr>
 ${st.map((n,r)=>{const o=((S.gr[n]||{})[sj])||{},A=((S.at[n]||{})[sj])||{};
 const ci=(attr,v,ph,cls)=>`<td class="${cls}"><input class="cell ${v!==undefined?"cl"+lvl(v):""}" ${attr} data-r="${r}" value="${v===undefined?"":v}" placeholder="${ph}" inputmode="numeric" aria-label="${n}"></td>`;
 return `<tr>${cols.map(c=>{if(c.d)return ci(`data-d="${c.d}"`,o[c.d],"","");const pv=L.slice(c.i-7,c.i+1).map(d=>o[d]).filter(x=>x!==undefined);return ci(`data-k="${px}${c.a}"`,A[px+c.a],pv.length?Math.round(avg(pv)):"","at")}).join("")}<td class="avg" id="av${r}">${jAvg(n,sj)}</td>${ses?ci(`data-k="${sk}"`,A[sk],"","at"):""}</tr>`}).join("")}</table></div></div>
@@ -201,12 +310,13 @@ function commit(el){
   const old=o[d],t=el.value.trim();let v=null;
   if(t!==""){v=Number(t);if(!Number.isInteger(v)||v<0||v>100){el.value=old===undefined?"":old;toast("Введите балл от 0 до 100");return false}}
   if(v===null){if(old===undefined)return true;delete o[d]}else{if(old===v)return true;o[d]=v}
+  wr(v===null?"DELETE":"PUT",gpath(el.dataset.k?"at":"gr",n,sj,d),v===null?undefined:v);
   el.className="cell"+(v!==null?" cl"+lvl(v):"");document.getElementById("av"+r).textContent=jAvg(n,sj);save();toast(v===null?"Балл удалён":"Сохранено");return true}
-document.addEventListener("keydown",e=>{const el=e.target;if(e.key!=="Enter"||!el.classList||!el.classList.contains("cell"))return;e.preventDefault();
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="mt"){e.preventDefault();document.getElementById("mb").click();return}const el=e.target;if(e.key!=="Enter"||!el.classList||!el.classList.contains("cell"))return;e.preventDefault();
   if(!commit(el))return;const nx=document.querySelector(`.cell[data-r="${+el.dataset.r+1}"][${el.dataset.k?"data-k":"data-d"}="${el.dataset.k||el.dataset.d}"]`);if(nx){nx.focus();nx.select()}});
 const CLRH="b5aadfa854d318ad79176462927b108ca8fb4bf83d3cdcd4bb9798baf9767f90";
 const chk=async v=>(await H("clear|"+v.trim()))===CLRH;
-async function clearAll(){const i=document.getElementById("cc");if(S.role!=="t"||!i||!(await chk(i.value))){toast("Неверный код");return}S.gr={};S.at={};save();render();toast("Все оценки удалены")}
+async function clearAll(){const i=document.getElementById("cc");if(S.role!=="t"||!i||!(await chk(i.value))){toast("Неверный код");return}S.gr={};S.at={};wr("DELETE","gr");wr("DELETE","at");save();render();toast("Все оценки удалены")}
 document.addEventListener("input",async e=>{if(e.target.id!=="cc")return;const v=e.target.value,ok=await chk(v),b=document.getElementById("cb");if(b&&e.target.value===v)b.disabled=!ok});
 const ACC=[
 {l:"teachers",h:"c98e322b21895bbdcda47408cba373936fd6590527b48ad7aa60985a386dc6bc",role:"t",name:"Teachers"},
@@ -236,7 +346,7 @@ const ACC=[
 ];
 function loginView(){document.getElementById("app").innerHTML=`<div class="card login"><h2>Вход в ЭлДневник</h2>
 <div class="seg" role="group" aria-label="Кто входит"><button data-lr="s" class="${LR==="s"?"on":""}">Студент</button><button data-lr="t" class="${LR==="t"?"on":""}">Преподаватель</button></div>
-${LR==="s"?`<label>Группа<select id="lg">${GROUPS.map(g=>`<option value="${g.id}">${g.id}${g.n?" · "+g.n:""}</option>`).join("")}</select></label>`:""}<label>Логин<input id="lu" autocomplete="username"></label><label>Пароль<input id="lp" type="password" autocomplete="current-password"></label>
+${LR==="s"?`<label>Группа<select id="lg">${GROUPS.map(g=>`<option value="${g.id}">${g.id}${g.n?" · "+g.n:""}</option>`).join("")}</select></label>`:""}<label>Логин<input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label><label>Пароль<input id="lp" type="password" autocomplete="current-password" enterkeyhint="go"></label>
 <div class="err" id="le" role="alert"></div><button class="btn" id="li">Войти</button>
 <p class="due">Логин и пароль выдаёт администратор.</p></div>`;
   document.getElementById("lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()})}
@@ -247,8 +357,17 @@ async function doLogin(){
   const h=await H(l+"|"+p),gv=LR==="s"?document.getElementById("lg").value:null;
   const a=ACC.find(x=>x.l===l&&x.h===h&&x.role===LR&&(LR==="t"||x.g===gv));
   if(!a){e.textContent="Неверный логин, пароль или группа";return}
-  S.user={name:a.name,role:a.role,g:a.g};S.tab="sch";S.wo=0;S.day=defDay();render()}
+  S.user={name:a.name,role:a.role,g:a.g};S.tab="sch";S.wo=0;S.day=defDay();render();pull(true)}
 render();
+const nx=document.getElementById("nx"),isCell=el=>el&&el.classList&&el.classList.contains("cell");
+function posNx(){const v=window.visualViewport;nx.style.bottom=(v?Math.max(0,innerHeight-v.height-v.offsetTop):0)+12+"px"}
+if(window.visualViewport){visualViewport.addEventListener("resize",posNx);visualViewport.addEventListener("scroll",posNx)}
+nx.addEventListener("pointerdown",e=>e.preventDefault());
+nx.addEventListener("click",()=>{const el=document.activeElement;if(isCell(el))el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}))});
+document.addEventListener("focusin",e=>{nx.hidden=!(isCell(e.target)&&matchMedia("(pointer:coarse)").matches);posNx()});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!isCell(document.activeElement))nx.hidden=true},60));
+setInterval(()=>{if(!document.hidden)pull()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});pull(true);
+document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(later&&!(a&&(a.classList.contains("cell")||a.tagName==="SELECT"))){later=false;render()}},150));
 let lastDay=iso(new Date());
 function tick(){const t=iso(new Date());if(t===lastDay)return;lastDay=t;S.wo=0;S.day=defDay();if(S.user&&S.tab==="sch")render()}
 setInterval(tick,30000);document.addEventListener("visibilitychange",tick);
