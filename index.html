@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЭлДневник — электронный школьный дневник</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f7;--paper:#fff;--ink:#1b2a41;--mut:#66758a;--line:#d9e1ec;--acc:#2456d6;--red:#d6453d;--ok:#1f9d6b;--warn:#e0a21a;--accbg:#e6edfc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161f;--paper:#18212d;--ink:#e7edf6;--mut:#93a1b5;--line:#2a3646;--acc:#7da2ff;--red:#ff7a70;--ok:#4cd1a0;--warn:#f0bf55;--accbg:#22314d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161f;--paper:#18212d;--ink:#e7edf6;--mut:#93a1b5;--line:#2a3646;--acc:#7da2ff;--red:#ff7a70;--ok:#4cd1a0;--warn:#f0bf55;--accbg:#22314d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.bar{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:20px;padding-left:12px;border-left:4px solid var(--red)}
+.sp{flex:1}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;cursor:pointer}
+.seg button.on{background:var(--paper);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+nav{max-width:980px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;color:var(--mut);font:inherit;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h2{font-size:22px;margin:0 0 14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.days{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.days button{border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer}
+.days button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.lesson{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.lesson:last-child{border:0}
+.t{color:var(--mut);font-size:14px}
+.room{color:var(--mut);font-size:14px}
+.g{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 6px;border-radius:8px;font-weight:700;margin:2px;color:#fff}
+.g5{background:var(--ok)}.g4{background:#4c8bd6}.g3{background:var(--warn);color:#1b2a41}.g2{background:var(--red)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:500;font-size:14px}
+.avg{font-weight:700;white-space:nowrap}
+.wrap{overflow-x:auto}
+.hw{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.hw:last-child{border:0}
+.hw input{width:20px;height:20px;margin-top:3px;accent-color:var(--acc)}
+.hw.done .tx{text-decoration:line-through;color:var(--mut)}
+.due{font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text],input[type=number],select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0}
+input[type=text]{flex:1;min-width:160px}
+.btn{font:inherit;border:0;background:var(--acc);color:#fff;padding:9px 18px;border-radius:8px;cursor:pointer;font-weight:500}
+.login{max-width:380px;margin:40px auto;display:grid;gap:12px}.login label{display:grid;gap:4px;font-size:14px;color:var(--mut)}.login input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.login .seg{width:100%}.login .seg button{flex:1}.err{color:var(--red);font-size:14px;min-height:20px}.out{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.msg{padding:10px 14px;border-radius:12px;margin-bottom:8px;max-width:85%;background:var(--bg)}
+.msg.me{background:var(--accbg);margin-left:auto}
+.who{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);padding:12px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:520px){.lesson{grid-template-columns:48px 1fr}.lesson .room{grid-column:2}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">ЭлДневник</div><div class="sp"></div>
+    <div class="who" id="who"></div><button class="btn out" id="lo" hidden>Выйти</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const SUBJ=["Алгебра","Геометрия","Русский язык","Казахский язык","Английский язык","История","Физика","Биология","Информатика","Физкультура"];
+const DAYS=["Пн","Вт","Ср","Чт","Пт"];
+const TIMES=["08:30","09:25","10:20","11:25","12:20","13:15"];
+const SCH=[[0,2,4,6,9],[1,3,5,7,0],[2,4,8,6,3],[0,5,7,1,4],[3,2,8,9,5,0]];
+const ROOMS=[12,14,21,9,7,18,25,30,16,1];
+const GROUPS=[{id:"ИС-21",n:"Информационные системы",st:["Айдар Нурланов","Алия Сериккызы","Дамир Касымов","Мадина Ержанова"]},{id:"ПО-22",n:"Программная инженерия",st:["Ерлан Жумабаев","Динара Оспанова","Тимур Ахметов"]},{id:"БУ-23",n:"Бухгалтерский учёт",st:["Асель Омарова","Нурсултан Абдрахманов","Камила Танатарова"]}];
+const gi=id=>Math.max(0,GROUPS.findIndex(g=>g.id===id));
+function seed(n){let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%997;const o={};SUBJ.forEach((_,i)=>{o[i]=[0,1].map(k=>50+(h*(i+3)*(k+5))%51)});return o}
+let S={user:null,role:"s",tab:"sch",day:Math.min(Math.max((new Date().getDay()+6)%7,0),4),
+ gr:(()=>{const o=Object.fromEntries(GROUPS.flatMap(g=>g.st).map(n=>[n,seed(n)]));o["Айдар Нурланов"]={0:[95,82,100,88],1:[78,85,67],2:[92,96,81],3:[79,90],4:[98,94,100],5:[64,77],6:[83,80,91],7:[97],8:[100,95],9:[90,100]};return o})(),grp:"ИС-21",
+ hw:[{g:"ПО-22",id:5,s:8,t:"Написать скрипт на Python по заданию 4",d:"завтра",done:false},{g:"БУ-23",id:6,s:0,t:"Решить задачи по теме «Проценты»",d:"в пятницу",done:false},{id:1,s:0,t:"Решить №214–219 из учебника",d:"завтра",done:false},{id:2,s:4,t:"Выучить слова из Unit 6",d:"в пятницу",done:false},{id:3,s:5,t:"Подготовить доклад об Абылай хане",d:"через неделю",done:true},{id:4,s:6,t:"Лабораторная работа №3: оформить отчёт",d:"в четверг",done:false}],
+ msgs:[{g:"ПО-22",w:"Куратор",t:"Завтра защита проектов в 14:00, ауд. 30.",me:false},{g:"БУ-23",w:"Куратор",t:"Принесите калькуляторы на практику.",me:false},{w:"Классный руководитель",t:"Завтра родительское собрание в 18:00, кабинет 12.",me:false}]};
+try{const x=JSON.parse(localStorage.getItem("eld3")||"null");if(x)S=Object.assign(S,x)}catch(e){}
+function save(){try{localStorage.setItem("eld3",JSON.stringify(S))}catch(e){}}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):0;
+const gc=v=>`<span class="g g${v>=90?5:v>=75?4:v>=60?3:2}">${v}</span>`;
+function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Баллы"],["hw","Домашние задания"],["ms","Сообщения"]]:[["sch","Расписание"],["jr","Выставить баллы"],["th","Задать домашнее"],["ms","Сообщения"]]}
+function render(){
+  const U=S.user;document.getElementById("lo").hidden=!U;document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:"преподаватель"):"";
+  if(!U){document.getElementById("nav").innerHTML="";loginView();return}
+  S.role=U.role;if(U.role==="s")S.grp=U.g;
+  if(!tabs().some(t=>t[0]===S.tab))S.tab="sch";
+  document.getElementById("nav").innerHTML=tabs().map(t=>`<button class="${t[0]===S.tab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");
+  const A=document.getElementById("app");
+  if(S.tab==="sch"){
+    A.innerHTML=`<h2>Расписание · ${S.grp}</h2><div class="days">${DAYS.map((d,i)=>`<button class="${i===S.day?"on":""}" data-d="${i}">${d}</button>`).join("")}</div>
+    <div class="card">${sched(S.day,gi(S.grp)).map((s,i)=>`<div class="lesson"><div class="t">${TIMES[i]}</div><div><b>${SUBJ[s]}</b></div><div class="room">каб. ${ROOMS[s]}</div></div>`).join("")}</div>`;
+  }else if(S.tab==="gr"){
+    A.innerHTML=`<h2>Баллы</h2><div class="card wrap"><table><tr><th>Предмет</th><th>Баллы</th><th>Средний балл</th></tr>
+    ${SUBJ.map((n,i)=>{const g=(S.gr[S.user.name]||{})[i]||[];return `<tr><td>${n}</td><td>${g.map(gc).join("")||'<span class="t">нет баллов</span>'}</td><td class="avg">${g.length?Math.round(avg(g)):"—"}</td></tr>`}).join("")}</table></div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 50–59 — низкий уровень.</p>`;
+  }else if(S.tab==="hw"){
+    const L=S.hw.filter(h=>(h.g||"ИС-21")===S.grp);
+    A.innerHTML=`<h2>Домашние задания</h2><div class="card">${L.length?L.map(h=>`<label class="hw ${h.done?"done":""}"><input type="checkbox" data-h="${h.id}" ${h.done?"checked":""}><div><div class="tx"><b>${SUBJ[h.s]}</b>: ${esc(h.t)}</div><div class="due">Срок: ${esc(h.d)}</div></div></label>`).join(""):'<div class="empty">Заданий нет. Можно отдыхать.</div>'}</div>`;
+  }else if(S.tab==="jr"){
+    A.innerHTML=`<h2>Выставить баллы</h2><div class="card"><div class="row">
+    <select id="js">${GROUPS[gi(S.grp)].st.map((s,i)=>`<option value="${i}">${s}</option>`).join("")}</select>
+    <select id="jp">${SUBJ.map((s,i)=>`<option value="${i}">${s}</option>`).join("")}</select>
+    <input id="jg" type="number" min="50" max="100" step="1" value="85" style="width:110px" aria-label="Баллы от 50 до 100">
+    <button class="btn" id="jb">Выставить</button></div></div>
+    <p class="due">Баллы сразу появятся в дневнике выбранного студента.</p><div class="card wrap" id="gt">${gtable()}</div>`;
+  }else if(S.tab==="th"){
+    A.innerHTML=`<h2>Задать домашнее</h2><div class="card"><div class="row">
+    <select id="tp">${SUBJ.map((s,i)=>`<option value="${i}">${s}</option>`).join("")}</select>
+    <input type="text" id="tt" placeholder="Что нужно сделать">
+    <select id="td"><option>завтра</option><option>в пятницу</option><option>через неделю</option></select>
+    <button class="btn" id="tb">Задать</button></div></div>`;
+  }else{
+    A.innerHTML=`<h2>Сообщения</h2><div class="card">${S.msgs.filter(m=>(m.g||"ИС-21")===S.grp).map(m=>`<div class="msg ${m.me?"me":""}"><div class="who">${esc(m.w)}</div>${esc(m.t)}</div>`).join("")}
+    <div class="row" style="margin-top:12px"><input type="text" id="mt" placeholder="Написать сообщение" aria-label="Сообщение"><button class="btn" id="mb">Отправить</button></div></div>`;
+  }
+  if(S.role==="t")A.insertAdjacentHTML("afterbegin",grpBar());
+  save();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="lo"){S.user=null;S.tab="sch";render()}
+  else if(b.dataset.lr){LR=b.dataset.lr;loginView()}
+  else if(b.id==="li"){doLogin()}
+  else if(b.id==="ld"){const a=ACC.find(x=>x.role===LR);document.getElementById("lu").value=a.l;document.getElementById("lp").value=a.p;if(LR==="s")document.getElementById("lg").value=a.g}
+  else if(b.dataset.t){S.tab=b.dataset.t;render()}
+  else if(b.dataset.d){S.day=+b.dataset.d;render()}
+  else if(b.id==="jb"){const st=+document.getElementById("js").value,p=+document.getElementById("jp").value,g=+document.getElementById("jg").value;
+    if(!Number.isInteger(g)||g<50||g>100){toast("Введите баллы от 50 до 100");return}
+    {const nm=GROUPS[gi(S.grp)].st[st],o=S.gr[nm]=S.gr[nm]||{};(o[p]=o[p]||[]).push(g);document.getElementById("gt").innerHTML=gtable()}toast("Баллы выставлены");}
+  else if(b.id==="tb"){const t=document.getElementById("tt").value.trim();if(!t){toast("Напишите задание");return}
+    S.hw.unshift({g:S.grp,id:Date.now(),s:+document.getElementById("tp").value,t,d:document.getElementById("td").value,done:false});document.getElementById("tt").value="";toast("Задание добавлено");save()}
+  else if(b.id==="mb"){const i=document.getElementById("mt"),t=i.value.trim();if(!t)return;
+    S.msgs.push({g:S.grp,w:S.role==="s"?"Вы (студент)":"Вы (преподаватель)",t,me:true});render();toast("Сообщение отправлено")}
+});
+document.addEventListener("change",e=>{if(e.target.id==="gs"){S.grp=e.target.value;render();return}const h=e.target.dataset&&e.target.dataset.h;if(h){const x=S.hw.find(v=>v.id==h);x.done=e.target.checked;render()}});
+let LR="s";
+function sched(d,k){const a=SCH[d],r=k%a.length;return a.slice(r).concat(a.slice(0,r))}
+function grpBar(){return `<div class="card"><div class="row" style="align-items:center"><label for="gs"><b>Группа</b></label><select id="gs">${GROUPS.map(g=>`<option value="${g.id}" ${g.id===S.grp?"selected":""}>${g.id} · ${g.n}</option>`).join("")}</select><span class="due">студентов: ${GROUPS[gi(S.grp)].st.length}</span></div></div>`}
+function gtable(){return `<table><tr><th>Студент</th><th>Средний балл</th></tr>${GROUPS[gi(S.grp)].st.map(n=>{const a=Object.values(S.gr[n]||{}).flat();return `<tr><td>${n}</td><td class="avg">${a.length?Math.round(avg(a)):"—"}</td></tr>`}).join("")}</table>`}
+const ACC=[{l:"student",p:"1234",role:"s",g:"ИС-21",name:"Айдар Нурланов"},{l:"student2",p:"1234",role:"s",g:"ПО-22",name:"Ерлан Жумабаев"},{l:"student3",p:"1234",role:"s",g:"БУ-23",name:"Асель Омарова"},{l:"teacher",p:"1234",role:"t",name:"Гульнара Бекова"}];
+function loginView(){document.getElementById("app").innerHTML=`<div class="card login"><h2>Вход в ЭлДневник</h2>
+<div class="seg" role="group" aria-label="Кто входит"><button data-lr="s" class="${LR==="s"?"on":""}">Студент</button><button data-lr="t" class="${LR==="t"?"on":""}">Преподаватель</button></div>
+${LR==="s"?`<label>Группа<select id="lg">${GROUPS.map(g=>`<option value="${g.id}">${g.id} · ${g.n}</option>`).join("")}</select></label>`:""}<label>Логин<input id="lu" autocomplete="username"></label><label>Пароль<input id="lp" type="password" autocomplete="current-password"></label>
+<div class="err" id="le" role="alert"></div><button class="btn" id="li">Войти</button>
+<button class="btn out" id="ld">Подставить демо-данные</button>
+<p class="due">Демо-вход: ${ACC.find(x=>x.role===LR).l} / 1234${LR==="s"?" (группа ИС-21; student2 — ПО-22, student3 — БУ-23)":""}. Учётные записи хранятся прямо в странице и не защищают данные: для настоящего сервиса нужен сервер.</p></div>`;
+  document.getElementById("lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()})}
+function doLogin(){const l=document.getElementById("lu").value.trim(),p=document.getElementById("lp").value;
+  const gv=LR==="s"?document.getElementById("lg").value:null;const a=ACC.find(x=>x.l===l&&x.p===p&&x.role===LR&&(LR==="t"||x.g===gv));
+  if(!a){document.getElementById("le").textContent="Неверный логин, пароль или группа";return}
+  S.user={name:a.name,role:a.role,g:a.g};S.tab="sch";render()}
+render();
+</script>
+</body>
+</html>
