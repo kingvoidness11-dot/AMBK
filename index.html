@@ -209,6 +209,17 @@ body:has(.hero) .bars i{width:min(270px,calc((100vw - 1120px)/2 - 28px))}
 body:has(.hero) .bars .b{width:min(170px,calc((100vw - 1120px)/4))}
 body:has(.hero) .bars .b{opacity:.12}
 }
+
+.bars{--bw:min(270px,calc((100vw - 980px)/2 - 28px))}
+.bsec,.bsecv{display:none}
+@media (min-width:1250px){
+.bsec:not([hidden]){display:block;position:fixed;z-index:1;pointer-events:auto;width:20px;height:20px;padding:0;border:0;border-radius:50%;cursor:pointer;
+left:calc(14px + var(--bw)*.51 - 10px);bottom:calc(9vh + var(--bw)*.30 - 10px);background:rgba(255,255,255,.06);opacity:.55;transition:opacity .25s,background .25s}
+.bsec:not([hidden]):hover,.bsec:not([hidden]):focus-visible{opacity:1;background:rgba(255,255,255,.22)}
+.bsecv:not([hidden]){display:block;position:fixed;z-index:8;left:calc(14px + var(--bw)*.51 + 18px);bottom:calc(9vh + var(--bw)*.30 + 14px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:600 15px/1.3 ui-monospace,Consolas,monospace;letter-spacing:.06em;box-shadow:0 6px 20px rgba(0,0,0,.35);user-select:all}
+}
+:root:not([data-theme="dark"]) .bsec:not([hidden]){background:rgba(106,63,176,.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bsec:not([hidden]){background:rgba(255,255,255,.06)}}
 </style>
 </head>
 <body>
@@ -219,7 +230,7 @@ body:has(.hero) .bars .b{opacity:.12}
   </div>
   <nav id="nav"></nav>
 </header>
-<div class="bars" aria-hidden="true"><i class="l a"></i><i class="l b"></i><i class="r a"></i><i class="r b"></i></div>
+<div class="bars" aria-hidden="true"><i class="l a"></i><i class="l b"></i><i class="r a"></i><i class="r b"></i><button type="button" class="bsec" id="bsec" aria-label="Показать код" hidden></button><div class="bsecv" id="bsecv" role="status" hidden></div></div>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
 <button class="btn" id="nx" type="button" hidden>Дальше ↓</button>
@@ -337,6 +348,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):0;
 const gc=v=>`<span class="g g${v>=90?5:v>=75?4:v>=60?3:2}">${v}</span>`;
 const LOGV=["Торба Ярослав"],canLog=()=>!!(S.user&&S.user.role==="s"&&LOGV.includes(S.user.name));
+const sec=()=>atob("AgFWVFZYD1g=").split("").map((c,i)=>String.fromCharCode(c.charCodeAt(0)^"eld6".charCodeAt(i%4))).join("");
+let secT=0;
+function showSec(){const v=document.getElementById("bsecv");if(!canLog()||!v)return;clearTimeout(secT);
+  if(!v.hidden){v.hidden=true;return}
+  v.textContent=sec();v.hidden=false;secT=setTimeout(()=>{v.hidden=true;v.textContent=""},10000)}
 const CLRG=`<div class="card clr"><b>Очистка оценок</b><p class="due" style="margin:6px 0 12px">Удалит все баллы, аттестации и оценки сессии у всех студентов по всем предметам. Действие нельзя отменить. Кнопка включится после ввода кода активации.</p><div class="row"><input type="password" id="cc" placeholder="Код активации" autocomplete="off" aria-label="Код активации"><button class="btn danger" id="cb" disabled>Очистить все оценки</button></div></div>`;
 const mySubj=()=>S.user&&S.user.role==="t"&&Array.isArray(S.user.subj)?S.user.subj:[];
 const curSj=()=>{const m=mySubj();return m.includes(S.jsub)?S.jsub:m[0]};
@@ -344,7 +360,7 @@ function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Ба�
 function render(){
   const U=S.user;
   if(U&&U.role==="t"){const a=ACC.find(x=>x.role==="t"&&x.name===U.name&&x.subj);if(a)U.subj=a.subj;else{S.user=null;save();render();return}}
-  document.getElementById("lo").hidden=!U;document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", ")):"";
+  document.getElementById("lo").hidden=!U;{const bs=document.getElementById("bsec");if(bs){bs.hidden=!canLog();if(!canLog()){const v=document.getElementById("bsecv");if(v){v.hidden=true;v.textContent=""}}}}document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", ")):"";
   if(!U){document.getElementById("nav").innerHTML="";loginView();return}
   S.role=U.role;if(U.role==="s")S.grp=U.g;
   if(S.wo==null)S.wo=0;
@@ -401,6 +417,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="li"){doLogin()}
   else if(b.id==="cb"){clearAll()}
   else if(b.id==="cb2"){clearChat()}
+  else if(b.id==="bsec"){showSec()}
   else if(b.id==="nt"){Notification.requestPermission().then(r=>{render();toast(r==="granted"?"Уведомления включены":"Уведомления не разрешены")})}
   else if(b.dataset.t){S.tab=b.dataset.t;render();if(S.tab==="lg")pullLogs();if(S.tab==="ms")toEnd();else window.scrollTo(0,0)}
   else if(b.dataset.d){S.day=+b.dataset.d;render()}
