@@ -149,7 +149,7 @@ nav button{font-size:11px}
 <script>
 /* Общая база для сообщений, заданий и оценок (Firebase Realtime Database, адрес вида https://имя-default-rtdb.firebaseio.com).
    Пока пусто, всё хранится только в браузере этого устройства. Подробности в README. */
-const DB_URL="https://ambk-21945-default-rtdb.firebaseio.com/";
+const DB_URL="";
 const SUBJ=["Химия","Русский язык","Информатика","Биология","История Казахстана","Иностранный язык","Қазақ тілі и әдебиет","Русская литература","Всемирная история","Физика","География","Физическая культура","Математика","Глобальные компетенции","НВП"];
 const TEACH=["Ингайбекова Г.","Камзина Б. Д.","Малимова Н.","Калыкова Г.","Бегасимова Б. С.","Айдарбекова Н.","Байтурганова Ж.","Камзина Б. Д.","Журьнов Ж.","Желетабыл А.","Чилмембетова Д.","Рамазан А.","Бахытбекулы А.","Оразбекова С.","Буханов М."];
 const DAYS=["Пн","Вт","Ср","Чт","Пт"];
@@ -206,12 +206,38 @@ async function pull(force){
   d=d||{};
   const hw=Object.values(d.hw||{}).sort((a,b)=>b.ts-a.ts),ms=Object.values(d.msgs||{}).sort((a,b)=>a.ts-b.ts),gr=norm(d.gr),at=norm(d.at);
   const sig=JSON.stringify([hw,ms,gr,at]);if(sig===lastSig&&!force)return;lastSig=sig;
-  S.hw=hw;S.msgs=ms;S.gr=gr;S.at=at;save();
+  S.hw=hw;S.msgs=ms;S.gr=gr;S.at=at;notifyNew(ms);save();
   const a=document.activeElement;
   if(a&&a.closest&&a.closest("#app")&&(a.classList.contains("cell")||a.tagName==="SELECT")){later=true;return}
   const atEnd=S.tab==="ms"&&nearEnd(),keep=["mt","tt","tp","td"].map(id=>{const e=document.getElementById(id);return e&&[id,e.value,e===document.activeElement]}).filter(Boolean);
   render();keep.forEach(([id,v,f])=>{const e=document.getElementById(id);if(e){e.value=v;if(f)e.focus({preventScroll:true})}});if(atEnd)toEnd()}
 const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-200,toEnd=()=>window.scrollTo(0,document.documentElement.scrollHeight);
+/* ---- уведомления о новых сообщениях (только у студентов) ---- */
+function notifyNew(ms){
+  if(!S.user||S.role!=="s")return;
+  const L=ms.filter(m=>(m.g||GROUPS[0].id)===S.grp&&m.by!==S.user.name),mx=L.reduce((a,m)=>Math.max(a,m.ts||0),0);
+  if(S.nts==null){S.nts=mx;return}
+  const fresh=L.filter(m=>(m.ts||0)>S.nts);if(!fresh.length)return;
+  S.nts=mx;
+  const hid=document.hidden;
+  if(!hid&&S.tab==="ms")return;
+  S.unread=(S.unread||0)+fresh.length;
+  const who=m=>m.r==="t"?"Преподаватель":m.by,last=fresh[fresh.length-1];
+  if(hid&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
+    const t=fresh.length>1?"Новых сообщений: "+fresh.length:"Новое сообщение";
+    showPush(t,who(last)+": "+String(last.t).slice(0,120),"eld-msg")
+  }else if(!hid)toast("Новое сообщение: "+who(last))}
+async function showPush(title,body,tag){
+  const o={body,tag,renotify:true,vibrate:[120,60,120]};
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(title,o);return}}catch(e){}
+  try{new Notification(title,o)}catch(e){}}
+function notifBar(){
+  if(S.role!=="s"||!["sch","ms"].includes(S.tab))return"";
+  if(typeof Notification==="undefined"){
+    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone;
+    return ios?'<div class="syncwarn" role="status">Чтобы получать уведомления на iPhone: нажмите «Поделиться» → «На экран Домой», затем открывайте дневник с иконки.</div>':""}
+  return Notification.permission==="default"?'<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">Получать уведомления о новых сообщениях?</span><button class="btn" id="nt">Включить</button></div>':""}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 function addMsg(t){const m={id:nid(),g:S.grp,by:S.user.name,r:S.role,t,ts:Date.now()};S.msgs.push(m);wr("PUT","msgs/"+m.id,m);save()}
 function addHw(s,t,d){const h={id:nid(),g:S.grp,s,t,d,by:S.user.name,ts:Date.now()};S.hw.unshift(h);wr("PUT","hw/"+h.id,h);save()}
 function delHw(id){S.hw=S.hw.filter(h=>h.id!==id);wr("DELETE","hw/"+id);save()}
@@ -220,12 +246,14 @@ function toast(m){const t=document.getElementById("toast");t.textContent=m;t.cla
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):0;
 const gc=v=>`<span class="g g${v>=90?5:v>=75?4:v>=60?3:2}">${v}</span>`;
-function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Баллы"],["hw","Домашние задания"],["ms","Сообщения"]]:[["sch","Расписание"],["jr","Журнал"],["th","Задать домашнее"],["ms","Сообщения"]]}
+function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Баллы"],["hw","Домашние задания"],["ms","Сообщения"+(S.unread?" ("+S.unread+")":"")]]:[["sch","Расписание"],["jr","Журнал"],["th","Задать домашнее"],["ms","Сообщения"]]}
 function render(){
   const U=S.user;document.getElementById("lo").hidden=!U;document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:"преподаватель"):"";
   if(!U){document.getElementById("nav").innerHTML="";loginView();return}
   S.role=U.role;if(U.role==="s")S.grp=U.g;
   if(S.wo==null)S.wo=0;
+  if(S.tab==="ms"&&!document.hidden)S.unread=0;
+  document.title=(S.unread?"("+S.unread+") ":"")+"ЭлДневник — электронный школьный дневник";
   if(!tabs().some(t=>t[0]===S.tab))S.tab="sch";
   document.getElementById("nav").innerHTML=tabs().map(t=>`<button class="${t[0]===S.tab?"on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");
   const A=document.getElementById("app");
@@ -261,6 +289,7 @@ function render(){
     <div class="compose"><input type="text" id="mt" placeholder="Сообщение" aria-label="Сообщение" enterkeyhint="send" autocomplete="off" maxlength="1000"><button class="btn" id="mb">Отправить</button></div></div>`;
   }
   if(S.role==="t")A.insertAdjacentHTML("afterbegin",grpBar());
+  A.insertAdjacentHTML("afterbegin",notifBar());
   save();
 }
 document.addEventListener("click",e=>{
@@ -269,6 +298,7 @@ document.addEventListener("click",e=>{
   else if(b.dataset.lr){LR=b.dataset.lr;loginView()}
   else if(b.id==="li"){doLogin()}
   else if(b.id==="cb"){clearAll()}
+  else if(b.id==="nt"){Notification.requestPermission().then(r=>{render();toast(r==="granted"?"Уведомления включены":"Уведомления не разрешены")})}
   else if(b.dataset.t){S.tab=b.dataset.t;render();if(S.tab==="ms")toEnd();else window.scrollTo(0,0)}
   else if(b.dataset.d){S.day=+b.dataset.d;render()}
   else if(b.dataset.wn!==undefined){const v=+b.dataset.wn;S.wo=v===0?0:S.wo+v;if(v===0)S.day=defDay();render()}
@@ -366,7 +396,7 @@ nx.addEventListener("pointerdown",e=>e.preventDefault());
 nx.addEventListener("click",()=>{const el=document.activeElement;if(isCell(el))el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}))});
 document.addEventListener("focusin",e=>{nx.hidden=!(isCell(e.target)&&matchMedia("(pointer:coarse)").matches);posNx()});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!isCell(document.activeElement))nx.hidden=true},60));
-setInterval(()=>{if(!document.hidden)pull()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});pull(true);
+setInterval(()=>{if(!document.hidden||(S.user&&S.role==="s"))pull()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(S.unread&&S.tab==="ms")render();pull()}});pull(true);
 document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(later&&!(a&&(a.classList.contains("cell")||a.tagName==="SELECT"))){later=false;render()}},150));
 let lastDay=iso(new Date());
 function tick(){const t=iso(new Date());if(t===lastDay)return;lastDay=t;S.wo=0;S.day=defDay();if(S.user&&S.tab==="sch")render()}
