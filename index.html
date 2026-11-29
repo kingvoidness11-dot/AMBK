@@ -257,6 +257,10 @@ left:calc(14px + var(--bw)*.51 - 10px);bottom:calc(9vh + var(--bw)*.30 - 10px);b
 @media (prefers-reduced-motion:reduce){.fx,.fxi{transition:none}.hero.fxin .hero-t>*,.hero.fxin .login,.enter .bar,.enter nav button,.enter #app>*,.login.shake{animation:none}}
 .hero .login p{font-size:13px;line-height:1.45;color:var(--mut);max-width:none;margin:12px 0 0}
 .hero .login p.due:last-child{font-size:11px;margin:8px 0 0}
+.gdt{display:inline-flex;flex-direction:column;align-items:center;gap:3px;vertical-align:top;margin-right:2px}
+.gdt small{font-size:11px;line-height:1;color:var(--mut);white-space:nowrap}
+.sjg .gdt{margin:0 4px 4px 0}
+.sjm>span:has(.gdt){display:inline-flex;align-items:flex-start;gap:6px;line-height:26px}
 </style>
 </head>
 <body>
@@ -410,12 +414,15 @@ const CLRG=`<div class="card clr"><b>Очистка оценок</b><p class="du
 const mySubj=()=>S.user&&S.user.role==="t"&&Array.isArray(S.user.subj)?S.user.subj:[];
 const isCur=()=>!!(S.user&&S.user.role==="t"&&S.user.ro),viewSubj=()=>isCur()?SUBJ.map((_,i)=>i):mySubj();
 const curSj=()=>{const m=viewSubj();return m.includes(S.jsub)?S.jsub:m[0]};
-function gradesHTML(nm){return `<div class="card">${SUBJ.map((n,i)=>{const g=vals(nm,i);return `<div class="sj"><div class="sjh"><b>${n}</b><span class="avg">${g.length?(num(g).length?"ср. "+Math.round(avg(num(g))):'<span class="t">только отметки</span>'):'<span class="t">нет баллов</span>'}</span></div>${g.length?`<div class="sjg">${g.map(gc).join("")}</div>`:""}<div class="sjm"><span>Аттестации: ${atts(nm,i)}</span><span>Сессия 1: ${attb(nm,i,"s")}</span><span>Сессия 2: ${attb(nm,i,"s2")}</span></div></div>`}).join("")}</div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 0–59 — низкий уровень. Отметки н, нб и WS в средний балл не входят.</p>`}
+const dmy=d=>d.slice(8)+"."+d.slice(5,7);
+const gDates=(nm,i)=>Object.entries(((S.gr[nm]||{})[i])||{}).sort((a,b)=>a[0]<b[0]?-1:1).map(e=>`<span class="gdt" title="${e[0].slice(8)}.${e[0].slice(5,7)}.${e[0].slice(0,4)}">${gc(e[1])}<small>${dmy(e[0])}</small></span>`).join("");
+const atD=(nm,i)=>Object.entries((S.at[nm]||{})[i]||{}).filter(e=>/^[ab]\d+$/.test(e[0])).sort((a,b)=>a[0][0]===b[0][0]?a[0].slice(1)-b[0].slice(1):a[0]<b[0]?-1:1).map(e=>`<span class="gdt">${gc(e[1])}<small>Атт. ${e[0].slice(1)}${e[0][0]==="b"?" · 2 сем.":""}</small></span>`).join("")||"—";
+function gradesHTML(nm,dt){return `<div class="card">${SUBJ.map((n,i)=>{const g=vals(nm,i);return `<div class="sj"><div class="sjh"><b>${n}</b><span class="avg">${g.length?(num(g).length?"ср. "+Math.round(avg(num(g))):'<span class="t">только отметки</span>'):'<span class="t">нет баллов</span>'}</span></div>${g.length?`<div class="sjg">${dt?gDates(nm,i):g.map(gc).join("")}</div>`:""}<div class="sjm"><span>Аттестации: ${dt?atD(nm,i):atts(nm,i)}</span><span>Сессия 1: ${attb(nm,i,"s")}</span><span>Сессия 2: ${attb(nm,i,"s2")}</span></div></div>`}).join("")}</div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 0–59 — низкий уровень. Отметки н, нб и WS в средний балл не входят.</p>`}
 function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Баллы"],["hw","Домашние задания"],["ms","Сообщения"+(S.unread?" ("+S.unread+")":"")]].concat(canLog()?[["lg","Логи"]]:[]):isCur()?[["sch","Расписание"],["jr","Журнал"],["st","Студенты"],["ms","Сообщения"]]:[["sch","Расписание"],["jr","Журнал"],["th","Задать домашнее"],["ms","Сообщения"]]}
 function render(){
   const U=S.user;
   if(U&&U.role==="t"){const a=ACC.find(x=>x.role==="t"&&x.name===U.name&&x.subj);if(a){U.subj=a.subj;U.ro=!!a.ro}else{S.user=null;save();render();return}}
-  document.getElementById("lo").hidden=!U;{const bs=document.getElementById("bsec");if(bs){bs.hidden=!canLog();if(!canLog()){const v=document.getElementById("bsecv");if(v){v.hidden=true;v.textContent=""}}}}document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:(U.ro?"только просмотр":"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", "))):"";
+  document.getElementById("lo").hidden=!U;{const bs=document.getElementById("bsec");if(bs){bs.hidden=!canLog();if(!canLog()){const v=document.getElementById("bsecv");if(v){v.hidden=true;v.textContent=""}}}}document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:(U.ro?"куратор, только просмотр":"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", "))):"";
   if(!U){document.getElementById("nav").innerHTML="";loginView();return}
   S.role=U.role;if(U.role==="s")S.grp=U.g;
   if(S.wo==null)S.wo=0;
@@ -444,7 +451,7 @@ function render(){
     A.innerHTML=`<h2>Баллы</h2>${syncNote()}${gradesHTML(S.user.name)}`;
   }else if(S.tab==="st"&&isCur()){
     const st=GROUPS[gi(S.grp)].st;if(!st.includes(S.cs))S.cs=st[0];
-    A.innerHTML=`<h2>Студенты</h2>${syncNote()}<div class="card"><div class="row" style="align-items:center"><label for="cs"><b>Студент</b></label><select id="cs">${st.map(n=>`<option value="${esc(n)}" ${n===S.cs?"selected":""}>${esc(n)}</option>`).join("")}</select></div></div>${gradesHTML(S.cs)}`;
+    A.innerHTML=`<h2>Студенты</h2>${syncNote()}<div class="card"><div class="row" style="align-items:center"><label for="cs"><b>Студент</b></label><select id="cs">${st.map(n=>`<option value="${esc(n)}" ${n===S.cs?"selected":""}>${esc(n)}</option>`).join("")}</select></div></div>${gradesHTML(S.cs,true)}`;
   }else if(S.tab==="hw"){
     const L=S.hw.filter(h=>(h.g||GROUPS[0].id)===S.grp),dn=h=>!!S.done[S.user.name+"|"+h.id];
     A.innerHTML=`<h2>Домашние задания</h2>${syncNote()}<div class="card">${L.length?L.map(h=>`<label class="hw ${dn(h)?"done":""}"><input type="checkbox" data-h="${h.id}" ${dn(h)?"checked":""}><div><div class="tx"><b>${SUBJ[h.s]}</b>: ${esc(h.t)}</div><div class="due">Срок: ${dl(h.d)}</div></div></label>`).join(""):'<div class="empty">Заданий нет. Можно отдыхать.</div>'}</div>`;
@@ -548,7 +555,7 @@ const ACC=[
 {l:"bakhytbekuly.a",h:"cc60440606fa1897d24366d55243f107bd2ea52a3ba56af9b8489abc69b3e0e4",role:"t",name:"Бахытбекулы А.",subj:[12]},
 {l:"orazbekova.s",h:"db2e3a8146b47d8cea05c91c756980e54aa227f6dc94fdb6b044b459b6bf7af4",role:"t",name:"Оразбекова С.",subj:[13]},
 {l:"bukhanov.m",h:"d2da1312de3c9d7d3c5565d711fcce99890d3095423b12f8b466b8d254a94714",role:"t",name:"Буханов М.",subj:[14]},
-{l:"kurator",h:"b39eb79cea342ddef5d2f98c9b6b9389d424c1971730768e4457454dd3c15242",role:"t",name:"Куратор",subj:[],ro:true},
+{l:"bolatbek.a",h:"1c1c5c70552f3cef7ee8c4ba0efb30daf5804dcde61f876e54a1718bdd534df0",role:"t",name:"Bolatbek A.",subj:[],ro:true},
 {l:"rolan.abdrakhmanov",h:"799d329e36b10695973a7e33c58e552712393502319c75fe0d75781fd45911c0",role:"s",g:"1тех б",name:"Абдрахманов Ролан"},
 {l:"marzhan.akzambek",h:"45cde1e7a93c86f0c2723d7c9ada24809b0c23c43a3c202d147dc46550035ed0",role:"s",g:"1тех б",name:"Ақзамбек Маржан"},
 {l:"akhmet.bizharasov",h:"216a6aefef1ea0215a8fc43b468930c8dbc5a6137677455b57ec10a00409530f",role:"s",g:"1тех б",name:"Бижарасов Ахмет"},
@@ -590,7 +597,7 @@ async function doLogin(){
   if(!a){const cd=document.querySelector(".login");if(cd){cd.classList.remove("shake");void cd.offsetWidth;cd.classList.add("shake")}const c=ACC.find(x=>x.l===l);
     e.textContent=!c?"Такого логина нет. Проверьте написание. Если логин новый, обновите страницу (Ctrl+F5)":c.role!==LR?"Этот логин относится ко вкладке «"+(c.role==="s"?"Студент":"Преподаватель")+"»":c.h!==h?"Неверный пароль":"Неверная группа";return}
   {const lr=document.getElementById("lr");REM=!!(lr&&lr.checked);try{localStorage.setItem("eld7r",REM?"1":"0")}catch(_){}}
-  fx("Добро пожаловать",a.ro?"режим просмотра":a.name+" · "+(a.role==="s"?"студент, "+a.g:"преподаватель"),()=>{S.user={name:a.name,role:a.role,g:a.g,subj:a.subj,ro:!!a.ro};S.tab="sch";S.wo=0;S.day=defDay();save();render();pull(true);scrollTo(0,0)},()=>document.body.classList.add("enter"))}
+  fx("Добро пожаловать",a.name+" · "+(a.role==="s"?"студент, "+a.g:a.ro?"куратор":"преподаватель"),()=>{S.user={name:a.name,role:a.role,g:a.g,subj:a.subj,ro:!!a.ro};S.tab="sch";S.wo=0;S.day=defDay();save();render();pull(true);scrollTo(0,0)},()=>document.body.classList.add("enter"))}
 render();
 const mks=document.getElementById("mks"),nx=document.getElementById("nx"),isCell=el=>el&&el.classList&&el.classList.contains("cell");
 function posNx(){const v=window.visualViewport;nx.style.bottom=mks.style.bottom=(v?Math.max(0,innerHeight-v.height-v.offsetTop):0)+12+"px"}
