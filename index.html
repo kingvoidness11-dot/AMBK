@@ -226,6 +226,37 @@ left:calc(14px + var(--bw)*.51 - 10px);bottom:calc(9vh + var(--bw)*.30 - 10px);b
 .cell[readonly]{cursor:default}
 .mks{position:fixed;left:12px;bottom:12px;z-index:7;display:flex;gap:6px}.mks[hidden]{display:none}
 .mks .btn{padding:12px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);background:var(--paper);min-width:48px}
+
+/* ===== анимации входа и выхода ===== */
+.fx{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(900px 520px at 85% 100%,rgba(150,100,230,.6),transparent 65%),radial-gradient(700px 400px at 10% 0%,rgba(60,220,150,.35),transparent 60%),linear-gradient(160deg,#1f6f4f,#2a6e5e 52%,#4b2f8a);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.fx[hidden]{display:none}
+.fx.on{opacity:1;pointer-events:auto}
+.fxi{text-align:center;color:#fff;padding:0 20px;opacity:0;transform:translateY(18px) scale(.95);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .12s}
+.fx.on .fxi{opacity:1;transform:none;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.fxt{font-weight:800;font-size:clamp(28px,6.5vw,52px);line-height:1.1;text-transform:uppercase;letter-spacing:.02em}
+.fxs{margin-top:10px;font-size:clamp(15px,3vw,19px);color:rgba(255,255,255,.88)}
+.fxl{height:3px;width:0;margin:20px auto 0;border-radius:3px;background:var(--gold,#d3ab35)}
+.fx.on .fxl{animation:fxline .8s .15s ease forwards}
+@keyframes fxline{to{width:130px}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes hdrin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.hero.fxpre .hero-t>*,.hero.fxpre .login{opacity:0}
+.hero.fxin .hero-t>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.hero.fxin .hero-t>:nth-child(2){animation-delay:.12s}.hero.fxin .hero-t>:nth-child(3){animation-delay:.24s}
+.hero.fxin .login{animation:pop .7s .2s cubic-bezier(.2,.8,.2,1) both}
+.hero.fxin .login.shake,.login.shake{animation:shake .45s}
+.enter .bar{animation:hdrin .55s cubic-bezier(.2,.8,.2,1) both}
+.enter nav button{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.enter nav button:nth-child(2){animation-delay:.06s}.enter nav button:nth-child(3){animation-delay:.12s}.enter nav button:nth-child(4){animation-delay:.18s}.enter nav button:nth-child(5){animation-delay:.24s}
+.enter #app>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.enter #app>:nth-child(2){animation-delay:.07s}.enter #app>:nth-child(3){animation-delay:.14s}.enter #app>:nth-child(4){animation-delay:.21s}.enter #app>:nth-child(n+5){animation-delay:.28s}
+.login label.chk{display:flex;flex-direction:row;align-items:center;gap:10px;margin:2px 0 12px;font-size:14px;color:var(--mut);cursor:pointer}
+.login label.chk input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--acc);flex:none}
+@media (prefers-reduced-motion:reduce){.fx,.fxi{transition:none}.hero.fxin .hero-t>*,.hero.fxin .login,.enter .bar,.enter nav button,.enter #app>*,.login.shake{animation:none}}
+.hero .login p{font-size:13px;line-height:1.45;color:var(--mut);max-width:none;margin:12px 0 0}
+.hero .login p.due:last-child{font-size:11px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -237,6 +268,7 @@ left:calc(14px + var(--bw)*.51 - 10px);bottom:calc(9vh + var(--bw)*.30 - 10px);b
   <nav id="nav"></nav>
 </header>
 <div class="bars" aria-hidden="true"><i class="l a"></i><i class="l b"></i><i class="r a"></i><i class="r b"></i><button type="button" class="bsec" id="bsec" aria-label="Показать код" hidden></button><div class="bsecv" id="bsecv" role="status" hidden></div></div>
+<div class="fx" id="fx" hidden aria-hidden="true"><div class="fxi"><div class="fxt" id="fxt"></div><div class="fxs" id="fxs"></div><div class="fxl"></div></div></div>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
 <div class="mks" id="mks" hidden><button type="button" class="btn out" data-mk="н">н</button><button type="button" class="btn out" data-mk="нб">нб</button><button type="button" class="btn out" data-mk="WS">WS</button></div>
@@ -280,8 +312,21 @@ const pick=(sl,p)=>sl[sl.length>1?p:0];
 const onDay=(d,p,sj)=>SCH[d].some(sl=>pick(sl,p)[0]===sj);
 function lessons(sj,sem){const key=sj+"-"+sem;if(LD[key])return LD[key];const r=[],X=SEM[sem-1];for(let t=new Date(X.s);t<=X.e;t.setDate(t.getDate()+1)){const w=t.getDay();if(w%6===0)continue;const ds=iso(t);if(onDay(w-1,wkPar(t),sj)&&!HOL.includes(ds.slice(5)))r.push(ds)}return LD[key]=r}
 let S={user:null,role:"s",tab:"sch",day:[0,1,2,3,4,0,0][(new Date().getDay()+6)%7],gr:{},grp:GROUPS[0].id,at:{},hw:[],msgs:[],done:{}};
+let REM=false;try{REM=localStorage.getItem("eld7r")==="1"}catch(e){}
 try{const x=JSON.parse(localStorage.getItem("eld7")||"null");if(x)S=Object.assign(S,x)}catch(e){}
-function save(){try{localStorage.setItem("eld7",JSON.stringify(S))}catch(e){}}
+try{if(S.user&&localStorage.getItem("eld7r")===null)REM=true;if(!S.user){const u=JSON.parse(sessionStorage.getItem("eld7u")||"null");if(u)S.user=u}}catch(e){}
+let fxBusy=false,heroAnim=true;
+function fx(title,sub,mid,after){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){mid();if(after)after();return}
+  const f=document.getElementById("fx");fxBusy=true;
+  document.getElementById("fxt").textContent=title;document.getElementById("fxs").textContent=sub||"";
+  f.hidden=false;void f.offsetWidth;f.classList.add("on");
+  setTimeout(mid,450);
+  setTimeout(()=>{f.classList.remove("on");if(after)after()},1000);
+  setTimeout(()=>{f.hidden=true;fxBusy=false;document.body.classList.remove("enter")},1450)}
+function save(){try{const c=Object.assign({},S);
+  if(S.user&&!REM){sessionStorage.setItem("eld7u",JSON.stringify(S.user));c.user=null}else sessionStorage.removeItem("eld7u");
+  localStorage.setItem("eld7",JSON.stringify(c))}catch(e){}}
 /* ---- общая база: чтение и запись по REST ---- */
 const SYNC=!!DB_URL,enc=encodeURIComponent,nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let syncOk=null,syncErr="";
@@ -370,7 +415,7 @@ function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Ба�
 function render(){
   const U=S.user;
   if(U&&U.role==="t"){const a=ACC.find(x=>x.role==="t"&&x.name===U.name&&x.subj);if(a){U.subj=a.subj;U.ro=!!a.ro}else{S.user=null;save();render();return}}
-  document.getElementById("lo").hidden=!U;{const bs=document.getElementById("bsec");if(bs){bs.hidden=!canLog();if(!canLog()){const v=document.getElementById("bsecv");if(v){v.hidden=true;v.textContent=""}}}}document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:(U.ro?"куратор, только просмотр":"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", "))):"";
+  document.getElementById("lo").hidden=!U;{const bs=document.getElementById("bsec");if(bs){bs.hidden=!canLog();if(!canLog()){const v=document.getElementById("bsecv");if(v){v.hidden=true;v.textContent=""}}}}document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:(U.ro?"только просмотр":"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", "))):"";
   if(!U){document.getElementById("nav").innerHTML="";loginView();return}
   S.role=U.role;if(U.role==="s")S.grp=U.g;
   if(S.wo==null)S.wo=0;
@@ -425,7 +470,8 @@ function render(){
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
-  if(b.id==="lo"){S.user=null;S.tab="sch";LR="s";render()}
+  if(b.id==="lo"){if(fxBusy)return;const nm=S.user?S.user.name:"";
+    fx("До свидания",nm,()=>{S.user=null;S.tab="sch";LR="s";save();render();const h=document.querySelector(".hero");if(h)h.classList.add("fxpre")},()=>{const h=document.querySelector(".hero");if(h){h.classList.remove("fxpre");h.classList.add("fxin")}})}
   else if(b.dataset.lr){LR=b.dataset.lr;loginView()}
   else if(b.id==="li"){doLogin()}
   else if(b.id==="cb"){clearAll()}
@@ -444,7 +490,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="mb"){const t=document.getElementById("mt").value.trim();if(!t)return;
     addMsg(t);render();toEnd();const i=document.getElementById("mt");if(i)i.focus({preventScroll:true});toast("Отправлено")}
 });
-document.addEventListener("change",e=>{if(e.target.id==="gs"){S.grp=e.target.value;render();return}if(e.target.id==="cs"){S.cs=e.target.value;render();return}if(e.target.id==="jm"){S.jmi=+e.target.value;render();return}if(e.target.id==="jp"){S.jsub=+e.target.value;render();return}if(e.target.classList&&e.target.classList.contains("cell")){commit(e.target);return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.done[S.user.name+"|"+h]=e.target.checked;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="gs"){S.grp=e.target.value;render();return}if(e.target.id==="lr"){REM=e.target.checked;return}if(e.target.id==="cs"){S.cs=e.target.value;render();return}if(e.target.id==="jm"){S.jmi=+e.target.value;render();return}if(e.target.id==="jp"){S.jsub=+e.target.value;render();return}if(e.target.classList&&e.target.classList.contains("cell")){commit(e.target);return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.done[S.user.name+"|"+h]=e.target.checked;render()}});
 let LR="s";
 document.addEventListener("click",e=>{const sm=e.target.closest&&e.target.closest(".jinfo>summary");if(sm){S.jinfo=!sm.parentNode.open;save()}});
 function grpBar(){return `<div class="card"><div class="row" style="align-items:center"><label for="gs"><b>Группа</b></label><select id="gs">${GROUPS.map(g=>`<option value="${g.id}" ${g.id===S.grp?"selected":""}>${g.id}${g.n?" · "+g.n:""}</option>`).join("")}</select><span class="due">студентов: ${GROUPS[gi(S.grp)].st.length}</span></div></div>`}
@@ -529,18 +575,22 @@ const ACC=[
 ];
 function loginView(){document.getElementById("app").innerHTML=`<div class="hero"><div class="hero-t"><span class="badge">Алматинский государственный бизнес колледж</span><h1>Электронный <span>дневник</span></h1><p>Расписание, баллы, домашние задания и сообщения вашей группы в одном месте.</p></div><div class="card login"><h2>Вход в ЭлДневник</h2>
 <div class="seg" role="group" aria-label="Кто входит"><button data-lr="s" class="${LR==="s"?"on":""}">Студент</button><button data-lr="t" class="${LR==="t"?"on":""}">Преподаватель</button></div>
-${LR==="s"?`<label>Группа<select id="lg">${GROUPS.map(g=>`<option value="${g.id}">${g.id}${g.n?" · "+g.n:""}</option>`).join("")}</select></label>`:""}<label>Логин<input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label><label>Пароль<input id="lp" type="password" autocomplete="current-password" enterkeyhint="go"></label>
+${LR==="s"?`<label>Группа<select id="lg">${GROUPS.map(g=>`<option value="${g.id}">${g.id}${g.n?" · "+g.n:""}</option>`).join("")}</select></label>`:""}<label>Логин<input id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label><label>Пароль<input id="lp" type="password" autocomplete="current-password" enterkeyhint="go"></label><label class="chk"><input type="checkbox" id="lr" ${REM?"checked":""}><span>Запомнить меня</span></label>
 <div class="err" id="le" role="alert"></div><button class="btn" id="li">Войти</button>
-<p class="due">Логин и пароль выдаёт администратор.</p></div></div>`;
-  document.getElementById("lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()})}
+<p class="due">Логин и пароль выдаёт администратор.</p><p class="due" style="font-size:11px;opacity:.6;margin:8px 0 0">Версия сайта: 29.11.2026-5</p></div></div>`;
+  document.getElementById("lp").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+  if(heroAnim){const h=document.querySelector(".hero");if(h)h.classList.add("fxin");heroAnim=false}}
 async function H(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("eld6|"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function doLogin(){
-  const l=document.getElementById("lu").value.trim().toLowerCase(),p=document.getElementById("lp").value,e=document.getElementById("le");
+  if(fxBusy)return;
+  const l=document.getElementById("lu").value.trim().toLowerCase(),p=document.getElementById("lp").value.trim(),e=document.getElementById("le");
   if(!(window.crypto&&crypto.subtle)){e.textContent="Откройте сайт по https (например, через GitHub Pages)";return}
   const h=await H(l+"|"+p),gv=LR==="s"?document.getElementById("lg").value:null;
   const a=ACC.find(x=>x.l===l&&x.h===h&&x.role===LR&&(LR==="t"||x.g===gv));
-  if(!a){e.textContent="Неверный логин, пароль или группа";return}
-  S.user={name:a.name,role:a.role,g:a.g,subj:a.subj,ro:!!a.ro};S.tab="sch";S.wo=0;S.day=defDay();render();pull(true)}
+  if(!a){const cd=document.querySelector(".login");if(cd){cd.classList.remove("shake");void cd.offsetWidth;cd.classList.add("shake")}const c=ACC.find(x=>x.l===l);
+    e.textContent=!c?"Такого логина нет. Проверьте написание. Если логин новый, обновите страницу (Ctrl+F5)":c.role!==LR?"Этот логин относится ко вкладке «"+(c.role==="s"?"Студент":"Преподаватель")+"»":c.h!==h?"Неверный пароль":"Неверная группа";return}
+  {const lr=document.getElementById("lr");REM=!!(lr&&lr.checked);try{localStorage.setItem("eld7r",REM?"1":"0")}catch(_){}}
+  fx("Добро пожаловать",a.ro?"режим просмотра":a.name+" · "+(a.role==="s"?"студент, "+a.g:"преподаватель"),()=>{S.user={name:a.name,role:a.role,g:a.g,subj:a.subj,ro:!!a.ro};S.tab="sch";S.wo=0;S.day=defDay();save();render();pull(true);scrollTo(0,0)},()=>document.body.classList.add("enter"))}
 render();
 const mks=document.getElementById("mks"),nx=document.getElementById("nx"),isCell=el=>el&&el.classList&&el.classList.contains("cell");
 function posNx(){const v=window.visualViewport;nx.style.bottom=mks.style.bottom=(v?Math.max(0,innerHeight-v.height-v.offsetTop):0)+12+"px"}
