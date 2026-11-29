@@ -254,7 +254,14 @@ left:calc(14px + var(--bw)*.51 - 10px);bottom:calc(9vh + var(--bw)*.30 - 10px);b
 .enter #app>:nth-child(2){animation-delay:.07s}.enter #app>:nth-child(3){animation-delay:.14s}.enter #app>:nth-child(4){animation-delay:.21s}.enter #app>:nth-child(n+5){animation-delay:.28s}
 .login label.chk{display:flex;flex-direction:row;align-items:center;gap:10px;margin:2px 0 12px;font-size:14px;color:var(--mut);cursor:pointer}
 .login label.chk input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--acc);flex:none}
-@media (prefers-reduced-motion:reduce){.fx,.fxi{transition:none}.hero.fxin .hero-t>*,.hero.fxin .login,.enter .bar,.enter nav button,.enter #app>*,.login.shake{animation:none}}
+@media (prefers-reduced-motion:reduce){
+.fxi,.fx.on .fxi{transform:none!important}
+.fx.on .fxl{animation:none;width:130px}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+@keyframes hdrin{from{opacity:0}to{opacity:1}}
+.login.shake,.hero.fxin .login.shake{animation:none}
+}
 .hero .login p{font-size:13px;line-height:1.45;color:var(--mut);max-width:none;margin:12px 0 0}
 .hero .login p.due:last-child{font-size:11px;margin:8px 0 0}
 .gdt{display:inline-flex;flex-direction:column;align-items:center;gap:3px;vertical-align:top;margin-right:2px}
@@ -321,7 +328,6 @@ try{const x=JSON.parse(localStorage.getItem("eld7")||"null");if(x)S=Object.assig
 try{if(S.user&&localStorage.getItem("eld7r")===null)REM=true;if(!S.user){const u=JSON.parse(sessionStorage.getItem("eld7u")||"null");if(u)S.user=u}}catch(e){}
 let fxBusy=false,heroAnim=true;
 function fx(title,sub,mid,after){
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches){mid();if(after)after();return}
   const f=document.getElementById("fx");fxBusy=true;
   document.getElementById("fxt").textContent=title;document.getElementById("fxs").textContent=sub||"";
   f.hidden=false;void f.offsetWidth;f.classList.add("on");
