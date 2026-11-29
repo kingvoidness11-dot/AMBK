@@ -223,6 +223,7 @@ left:calc(14px + var(--bw)*.51 - 10px);bottom:calc(9vh + var(--bw)*.30 - 10px);b
 
 .g.gm,.cell.clm{background:var(--accbg);color:var(--pur);border-color:var(--line);font-weight:800}
 .cell.clm{border-color:transparent}
+.cell[readonly]{cursor:default}
 .mks{position:fixed;left:12px;bottom:12px;z-index:7;display:flex;gap:6px}.mks[hidden]{display:none}
 .mks .btn{padding:12px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);background:var(--paper);min-width:48px}
 </style>
@@ -362,12 +363,14 @@ function showSec(){const v=document.getElementById("bsecv");if(!canLog()||!v)ret
   v.textContent=sec();v.hidden=false;secT=setTimeout(()=>{v.hidden=true;v.textContent=""},10000)}
 const CLRG=`<div class="card clr"><b>Очистка оценок</b><p class="due" style="margin:6px 0 12px">Удалит все баллы, аттестации и оценки сессии у всех студентов по всем предметам. Действие нельзя отменить. Кнопка включится после ввода кода активации.</p><div class="row"><input type="password" id="cc" placeholder="Код активации" autocomplete="off" aria-label="Код активации"><button class="btn danger" id="cb" disabled>Очистить все оценки</button></div></div>`;
 const mySubj=()=>S.user&&S.user.role==="t"&&Array.isArray(S.user.subj)?S.user.subj:[];
-const curSj=()=>{const m=mySubj();return m.includes(S.jsub)?S.jsub:m[0]};
-function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Баллы"],["hw","Домашние задания"],["ms","Сообщения"+(S.unread?" ("+S.unread+")":"")]].concat(canLog()?[["lg","Логи"]]:[]):[["sch","Расписание"],["jr","Журнал"],["th","Задать домашнее"],["ms","Сообщения"]]}
+const isCur=()=>!!(S.user&&S.user.role==="t"&&S.user.ro),viewSubj=()=>isCur()?SUBJ.map((_,i)=>i):mySubj();
+const curSj=()=>{const m=viewSubj();return m.includes(S.jsub)?S.jsub:m[0]};
+function gradesHTML(nm){return `<div class="card">${SUBJ.map((n,i)=>{const g=vals(nm,i);return `<div class="sj"><div class="sjh"><b>${n}</b><span class="avg">${g.length?(num(g).length?"ср. "+Math.round(avg(num(g))):'<span class="t">только отметки</span>'):'<span class="t">нет баллов</span>'}</span></div>${g.length?`<div class="sjg">${g.map(gc).join("")}</div>`:""}<div class="sjm"><span>Аттестации: ${atts(nm,i)}</span><span>Сессия 1: ${attb(nm,i,"s")}</span><span>Сессия 2: ${attb(nm,i,"s2")}</span></div></div>`}).join("")}</div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 0–59 — низкий уровень. Отметки н, нб и WS в средний балл не входят.</p>`}
+function tabs(){return S.role==="s"?[["sch","Расписание"],["gr","Баллы"],["hw","Домашние задания"],["ms","Сообщения"+(S.unread?" ("+S.unread+")":"")]].concat(canLog()?[["lg","Логи"]]:[]):isCur()?[["sch","Расписание"],["jr","Журнал"],["st","Студенты"],["ms","Сообщения"]]:[["sch","Расписание"],["jr","Журнал"],["th","Задать домашнее"],["ms","Сообщения"]]}
 function render(){
   const U=S.user;
-  if(U&&U.role==="t"){const a=ACC.find(x=>x.role==="t"&&x.name===U.name&&x.subj);if(a)U.subj=a.subj;else{S.user=null;save();render();return}}
-  document.getElementById("lo").hidden=!U;{const bs=document.getElementById("bsec");if(bs){bs.hidden=!canLog();if(!canLog()){const v=document.getElementById("bsecv");if(v){v.hidden=true;v.textContent=""}}}}document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", ")):"";
+  if(U&&U.role==="t"){const a=ACC.find(x=>x.role==="t"&&x.name===U.name&&x.subj);if(a){U.subj=a.subj;U.ro=!!a.ro}else{S.user=null;save();render();return}}
+  document.getElementById("lo").hidden=!U;{const bs=document.getElementById("bsec");if(bs){bs.hidden=!canLog();if(!canLog()){const v=document.getElementById("bsecv");if(v){v.hidden=true;v.textContent=""}}}}document.getElementById("who").textContent=U?U.name+" · "+(U.role==="s"?"студент, "+U.g:(U.ro?"куратор, только просмотр":"преподаватель, "+U.subj.map(i=>SUBJ[i]).join(", "))):"";
   if(!U){document.getElementById("nav").innerHTML="";loginView();return}
   S.role=U.role;if(U.role==="s")S.grp=U.g;
   if(S.wo==null)S.wo=0;
@@ -393,7 +396,10 @@ function render(){
       return `<div class="lgr">${w}<div><b>${esc(e.by)}</b>: ${act}<div class="due">${esc(e.n)} · ${esc(nm)} · ${esc(kd(e.k))}${e.g?" · "+esc(e.g):""}</div></div></div>`};
     A.innerHTML=`<h2>Логи</h2>${syncNote()}<p class="due" style="margin:0 0 12px">Кто и когда ставил, менял и удалял баллы. Время по Казахстану (UTC+5). Показаны последние 300 записей, новые сверху.</p><div class="card">${LGerr?'<div class="empty">Не удалось загрузить логи ('+esc(LGerr)+').</div>':!LGok?'<div class="empty">Загрузка…</div>':LG.length?LG.map(row).join(""):'<div class="empty">Записей пока нет. Они появятся, когда преподаватель поставит или изменит балл.</div>'}</div>${CLRG}`;
   }else if(S.tab==="gr"){
-    A.innerHTML=`<h2>Баллы</h2>${syncNote()}<div class="card">${SUBJ.map((n,i)=>{const g=vals(S.user.name,i);return `<div class="sj"><div class="sjh"><b>${n}</b><span class="avg">${g.length?(num(g).length?"ср. "+Math.round(avg(num(g))):'<span class="t">только отметки</span>'):'<span class="t">нет баллов</span>'}</span></div>${g.length?`<div class="sjg">${g.map(gc).join("")}</div>`:""}<div class="sjm"><span>Аттестации: ${atts(S.user.name,i)}</span><span>Сессия 1: ${attb(S.user.name,i,"s")}</span><span>Сессия 2: ${attb(S.user.name,i,"s2")}</span></div></div>`}).join("")}</div><p class="due">Шкала: 90–100 — высокий, 75–89 — хороший, 60–74 — средний, 0–59 — низкий уровень. Отметки н, нб и WS в средний балл не входят.</p>`;
+    A.innerHTML=`<h2>Баллы</h2>${syncNote()}${gradesHTML(S.user.name)}`;
+  }else if(S.tab==="st"&&isCur()){
+    const st=GROUPS[gi(S.grp)].st;if(!st.includes(S.cs))S.cs=st[0];
+    A.innerHTML=`<h2>Студенты</h2>${syncNote()}<div class="card"><div class="row" style="align-items:center"><label for="cs"><b>Студент</b></label><select id="cs">${st.map(n=>`<option value="${esc(n)}" ${n===S.cs?"selected":""}>${esc(n)}</option>`).join("")}</select></div></div>${gradesHTML(S.cs)}`;
   }else if(S.tab==="hw"){
     const L=S.hw.filter(h=>(h.g||GROUPS[0].id)===S.grp),dn=h=>!!S.done[S.user.name+"|"+h.id];
     A.innerHTML=`<h2>Домашние задания</h2>${syncNote()}<div class="card">${L.length?L.map(h=>`<label class="hw ${dn(h)?"done":""}"><input type="checkbox" data-h="${h.id}" ${dn(h)?"checked":""}><div><div class="tx"><b>${SUBJ[h.s]}</b>: ${esc(h.t)}</div><div class="due">Срок: ${dl(h.d)}</div></div></label>`).join(""):'<div class="empty">Заданий нет. Можно отдыхать.</div>'}</div>`;
@@ -438,7 +444,7 @@ document.addEventListener("click",e=>{
   else if(b.id==="mb"){const t=document.getElementById("mt").value.trim();if(!t)return;
     addMsg(t);render();toEnd();const i=document.getElementById("mt");if(i)i.focus({preventScroll:true});toast("Отправлено")}
 });
-document.addEventListener("change",e=>{if(e.target.id==="gs"){S.grp=e.target.value;render();return}if(e.target.id==="jm"){S.jmi=+e.target.value;render();return}if(e.target.id==="jp"){S.jsub=+e.target.value;render();return}if(e.target.classList&&e.target.classList.contains("cell")){commit(e.target);return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.done[S.user.name+"|"+h]=e.target.checked;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="gs"){S.grp=e.target.value;render();return}if(e.target.id==="cs"){S.cs=e.target.value;render();return}if(e.target.id==="jm"){S.jmi=+e.target.value;render();return}if(e.target.id==="jp"){S.jsub=+e.target.value;render();return}if(e.target.classList&&e.target.classList.contains("cell")){commit(e.target);return}const h=e.target.dataset&&e.target.dataset.h;if(h){S.done[S.user.name+"|"+h]=e.target.checked;render()}});
 let LR="s";
 document.addEventListener("click",e=>{const sm=e.target.closest&&e.target.closest(".jinfo>summary");if(sm){S.jinfo=!sm.parentNode.open;save()}});
 function grpBar(){return `<div class="card"><div class="row" style="align-items:center"><label for="gs"><b>Группа</b></label><select id="gs">${GROUPS.map(g=>`<option value="${g.id}" ${g.id===S.grp?"selected":""}>${g.id}${g.n?" · "+g.n:""}</option>`).join("")}</select><span class="due">студентов: ${GROUPS[gi(S.grp)].st.length}</span></div></div>`}
@@ -454,15 +460,16 @@ function journalHTML(){
   const M=SEMM[S.jmi],sem=M.sem,L=lessons(sj,sem),pre=M.y+"-"+pad(M.m+1),px=sem===1?"a":"b",cols=[],last=sem===1?3:8,ses=S.jmi===last,sk=sem===1?"s":"s2";
   L.forEach((d,i)=>{if(d.startsWith(pre)){cols.push({d});if((i+1)%8===0)cols.push({a:(i+1)/8,i})}});
   const wk=[0,1].reduce((n,p)=>n+SCH.reduce((m,_,d)=>m+onDay(d,p,sj),0),0)/2,F=t=>t.toLocaleDateString("ru-RU");
-  return `<h2>Журнал</h2>${syncNote()}<div class="card"><div class="row" style="align-items:center"><select id="jp" aria-label="Предмет">${mySubj().map(i=>`<option value="${i}" ${i===sj?"selected":""}>${SUBJ[i]}</option>`).join("")}</select><span class="sp"></span><button class="btn out" data-mn="-1" ${S.jmi<=0?"disabled":""} aria-label="Предыдущий месяц">‹</button><select id="jm" aria-label="Месяц">${[1,2].map(g=>`<optgroup label="${g} семестр">${SEMM.map((x,i)=>x.sem===g?`<option value="${i}" ${i===S.jmi?"selected":""}>${MN[x.m]} ${x.y}</option>`:"").join("")}</optgroup>`).join("")}</select><button class="btn out" data-mn="1" ${S.jmi>=SEMM.length-1?"disabled":""} aria-label="Следующий месяц">›</button></div>
+  return `<h2>Журнал</h2>${syncNote()}<div class="card"><div class="row" style="align-items:center"><select id="jp" aria-label="Предмет">${viewSubj().map(i=>`<option value="${i}" ${i===sj?"selected":""}>${SUBJ[i]}</option>`).join("")}</select><span class="sp"></span><button class="btn out" data-mn="-1" ${S.jmi<=0?"disabled":""} aria-label="Предыдущий месяц">‹</button><select id="jm" aria-label="Месяц">${[1,2].map(g=>`<optgroup label="${g} семестр">${SEMM.map((x,i)=>x.sem===g?`<option value="${i}" ${i===S.jmi?"selected":""}>${MN[x.m]} ${x.y}</option>`:"").join("")}</optgroup>`).join("")}</select><button class="btn out" data-mn="1" ${S.jmi>=SEMM.length-1?"disabled":""} aria-label="Следующий месяц">›</button></div>
 <details class="jinfo" ${S.jinfo||!matchMedia("(max-width:640px)").matches?"open":""} style="margin-top:10px"><summary class="due" style="cursor:pointer;min-height:32px;display:flex;align-items:center">Сведения о семестре</summary><p class="due" style="margin:6px 0 0">${sem} семестр: ${F(SEM[sem-1].s)} — ${F(SEM[sem-1].e)}. Уроков в неделю (в среднем): ${String(wk).replace(".",",")}, за семестр: ${L.length}. Аттестация после каждого 8-го урока: ${Math.floor(L.length/8)} за семестр. Сессия — в конце семестра (${MN[SEMM[last].m].toLowerCase()}).${M.m===0?" Зимние каникулы: 1–14 января, занятия с 15 января.":""}</p></details></div>
 <div class="card jt"><div class="jl"><div class="jh">Студент</div>${st.map(n=>`<div class="jn" title="${n}"><b>${n.split(" ")[0]}</b><small>${n.split(" ").slice(1).join(" ")}</small></div>`).join("")}</div><div class="jr"><table><tr>${cols.map(c=>c.d?`<th>${c.d.slice(8)}.${c.d.slice(5,7)}</th>`:`<th class="at">Атт. ${c.a}</th>`).join("")}<th>Ср.</th>${ses?`<th class="at">Сессия</th>`:""}</tr>
 ${st.map((n,r)=>{const o=((S.gr[n]||{})[sj])||{},A=((S.at[n]||{})[sj])||{};
-const ci=(attr,v,ph,cls)=>`<td class="${cls}"><input class="cell ${v!==undefined?"cl"+lvl(v):""}" ${attr} data-r="${r}" value="${v===undefined?"":v}" placeholder="${ph}" inputmode="numeric" aria-label="${n}"></td>`;
+const ci=(attr,v,ph,cls)=>`<td class="${cls}"><input class="cell ${v!==undefined?"cl"+lvl(v):""}" ${attr} data-r="${r}" value="${v===undefined?"":v}" placeholder="${ph}" ${isCur()?"readonly tabindex=\"-1\"":""} inputmode="numeric" aria-label="${n}"></td>`;
 return `<tr>${cols.map(c=>{if(c.d)return ci(`data-d="${c.d}"`,o[c.d],"","");const pv=L.slice(c.i-7,c.i+1).map(d=>o[d]).filter(isN);return ci(`data-k="${px}${c.a}"`,A[px+c.a],pv.length?Math.round(avg(pv)):"","at")}).join("")}<td class="avg" id="av${r}">${jAvg(n,sj)}</td>${ses?ci(`data-k="${sk}"`,A[sk],"","at"):""}</tr>`}).join("")}</table></div></div>
-<p class="due">Введите балл 0–100 или отметку н, нб, WS и нажмите Enter: он сохранится, курсор перейдёт к следующему студенту. Чтобы изменить балл, поправьте значение и снова нажмите Enter. Отметки н, нб и WS в средний балл не входят. Пустая ячейка удаляет балл. В колонке «Атт.» серое число — среднее за последние 8 уроков, его можно заменить своим баллом.</p>`}
+${isCur()?`<p class="due">Режим просмотра: куратор видит все баллы, отметки и аттестации выбранной группы по всем предметам, но изменить их не может. Серое число в колонке «Атт.» — среднее за последние 8 уроков.</p>`:`<p class="due">Введите балл 0–100 или отметку н, нб, WS и нажмите Enter: он сохранится, курсор перейдёт к следующему студенту. Чтобы изменить балл, поправьте значение и снова нажмите Enter. Отметки н, нб и WS в средний балл не входят. Пустая ячейка удаляет балл. В колонке «Атт.» серое число — среднее за последние 8 уроков, его можно заменить своим баллом.</p>`}`}
 function commit(el){
   const r=+el.dataset.r,d=el.dataset.k||el.dataset.d,n=GROUPS[gi(S.grp)].st[r],sj=curSj();
+  if(isCur()){toast("Куратор не может ставить баллы");render();return false}
   if(sj===undefined||!mySubj().includes(sj)){toast("Баллы можно ставить только по своему предмету");render();return false}
   const R=el.dataset.k?S.at:S.gr;R[n]=R[n]||{};const o=R[n][sj]=R[n][sj]||{};
   const old=o[d],t=el.value.trim();let v=null;
@@ -495,6 +502,7 @@ const ACC=[
 {l:"bakhytbekuly.a",h:"cc60440606fa1897d24366d55243f107bd2ea52a3ba56af9b8489abc69b3e0e4",role:"t",name:"Бахытбекулы А.",subj:[12]},
 {l:"orazbekova.s",h:"db2e3a8146b47d8cea05c91c756980e54aa227f6dc94fdb6b044b459b6bf7af4",role:"t",name:"Оразбекова С.",subj:[13]},
 {l:"bukhanov.m",h:"d2da1312de3c9d7d3c5565d711fcce99890d3095423b12f8b466b8d254a94714",role:"t",name:"Буханов М.",subj:[14]},
+{l:"kurator",h:"b39eb79cea342ddef5d2f98c9b6b9389d424c1971730768e4457454dd3c15242",role:"t",name:"Куратор",subj:[],ro:true},
 {l:"rolan.abdrakhmanov",h:"799d329e36b10695973a7e33c58e552712393502319c75fe0d75781fd45911c0",role:"s",g:"1тех б",name:"Абдрахманов Ролан"},
 {l:"marzhan.akzambek",h:"45cde1e7a93c86f0c2723d7c9ada24809b0c23c43a3c202d147dc46550035ed0",role:"s",g:"1тех б",name:"Ақзамбек Маржан"},
 {l:"akhmet.bizharasov",h:"216a6aefef1ea0215a8fc43b468930c8dbc5a6137677455b57ec10a00409530f",role:"s",g:"1тех б",name:"Бижарасов Ахмет"},
@@ -532,14 +540,14 @@ async function doLogin(){
   const h=await H(l+"|"+p),gv=LR==="s"?document.getElementById("lg").value:null;
   const a=ACC.find(x=>x.l===l&&x.h===h&&x.role===LR&&(LR==="t"||x.g===gv));
   if(!a){e.textContent="Неверный логин, пароль или группа";return}
-  S.user={name:a.name,role:a.role,g:a.g,subj:a.subj};S.tab="sch";S.wo=0;S.day=defDay();render();pull(true)}
+  S.user={name:a.name,role:a.role,g:a.g,subj:a.subj,ro:!!a.ro};S.tab="sch";S.wo=0;S.day=defDay();render();pull(true)}
 render();
 const mks=document.getElementById("mks"),nx=document.getElementById("nx"),isCell=el=>el&&el.classList&&el.classList.contains("cell");
 function posNx(){const v=window.visualViewport;nx.style.bottom=mks.style.bottom=(v?Math.max(0,innerHeight-v.height-v.offsetTop):0)+12+"px"}
 if(window.visualViewport){visualViewport.addEventListener("resize",posNx);visualViewport.addEventListener("scroll",posNx)}
 nx.addEventListener("pointerdown",e=>e.preventDefault());mks.addEventListener("pointerdown",e=>e.preventDefault());
 nx.addEventListener("click",()=>{const el=document.activeElement;if(isCell(el))el.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}))});
-document.addEventListener("focusin",e=>{mks.hidden=nx.hidden=!(isCell(e.target)&&matchMedia("(pointer:coarse)").matches);posNx()});
+document.addEventListener("focusin",e=>{mks.hidden=nx.hidden=!(isCell(e.target)&&!e.target.readOnly&&matchMedia("(pointer:coarse)").matches);posNx()});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!isCell(document.activeElement))mks.hidden=nx.hidden=true},60));
 setInterval(()=>{if(!document.hidden||(S.user&&S.role==="s"))pull()},4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(S.unread&&S.tab==="ms")render();pull()}});pull(true);
 document.addEventListener("focusout",()=>setTimeout(()=>{const a=document.activeElement;if(later&&!(a&&(a.classList.contains("cell")||a.tagName==="SELECT"))){later=false;render()}},150));
